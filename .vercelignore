@@ -8,3 +8,5 @@ data.old-*/
 coverage/
 *.log
 .DS_Store
+.env*
+.vercel/
