@@ -2,10 +2,19 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 
 import { createApp } from '../src/app.js';
 import { loadSnapshot, type Snapshot } from '../src/data.js';
-import { buildModel, type SiteModel } from '../src/model.js';
+import { buildModel, type BuildOptions, type SiteModel } from '../src/model.js';
 
 export const BASE = 'http://localhost/mcp';
 export const HOUR = 60 * 60 * 1000;
+export const DAY = 24 * HOUR;
+
+/**
+ * LH_REFRESH=1 (npm run test:refresh, used by the automatic snapshot refresh):
+ * skips only the assertions pinned to today's copy of the site (exact page
+ * counts, withheld-page lists, reviewed lines, specific pages, texts and top
+ * results). Every invariant still runs.
+ */
+export const REFRESH = process.env.LH_REFRESH === '1';
 
 let cached: Snapshot | null = null;
 
@@ -22,8 +31,20 @@ export function editedSnapshot(edit: (s: Snapshot) => void): Snapshot {
   return copy;
 }
 
-export function model(s: Snapshot = snapshot()): SiteModel {
-  return buildModel(s);
+export function model(s: Snapshot = snapshot(), options?: BuildOptions): SiteModel {
+  return buildModel(s, options);
+}
+
+/** Adds bullets at the top of an llms.txt block ("Instructions for AI agents" or "Brand facts"). */
+export function withBullets(llms: string, block: 'Instructions for AI agents' | 'Brand facts', bullets: string[]): string {
+  const re = new RegExp(`^\\*\\*${block}\\*\\*[ \\t]*$`, 'mi');
+  if (!re.test(llms)) throw new Error(`llms.txt has no **${block}** block`);
+  return llms.replace(re, (head) => `${head}\n\n${bullets.map((b) => `- ${b}`).join('\n')}`);
+}
+
+/** A regex matching any of the strings as written. */
+export function anyOf(...strings: string[]): RegExp {
+  return new RegExp(strings.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'));
 }
 
 /** An app whose clock reads checkedAt + `ageMs`. */

@@ -5,10 +5,18 @@
  * Claude.ai connectors start an OAuth flow on a 401.
  */
 
-import { createMcpHandler } from '@modelcontextprotocol/server';
+import { createMcpHandler, isJsonContentType } from '@modelcontextprotocol/server';
 
 import { cardResponse } from './card.js';
-import { ALLOWED_HOSTS, ALLOWED_ORIGINS, MAX_BODY_BYTES, SERVED_PROTOCOL_VERSIONS, SERVER_NAME, SERVER_VERSION } from './identity.js';
+import {
+  ALLOWED_HOSTS,
+  ALLOWED_ORIGINS,
+  MAX_BATCH_MESSAGES,
+  MAX_BODY_BYTES,
+  SERVED_PROTOCOL_VERSIONS,
+  SERVER_NAME,
+  SERVER_VERSION,
+} from './identity.js';
 import { freshness, pricingState, withheldReason, type SiteModel } from './model.js';
 import { buildServer } from './server.js';
 
@@ -28,8 +36,8 @@ export function notFound(): Response {
   });
 }
 
-function jsonRpcError(status: number, message: string, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message }, id: null }), {
+function jsonRpcError(status: number, message: string, extra: Record<string, string> = {}, code = -32000): Response {
+  return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code, message }, id: null }), {
     status,
     headers: { 'Content-Type': 'application/json', ...COMMON_HEADERS, ...extra },
   });
@@ -58,6 +66,40 @@ function badHostResponse(request: Request): Response | null {
   const host = requestHost(request);
   if (host && ALLOWED_HOSTS.includes(host)) return null;
   return jsonRpcError(403, host ? 'Invalid Host header' : 'Missing Host header');
+}
+
+/**
+ * Reads a request body once, up to `max` bytes: null when a declared
+ * Content-Length or the bytes received go over it (the read stops there).
+ * Stream failures propagate.
+ */
+export async function readBody(request: Request, max: number): Promise<Uint8Array | null> {
+  if (Number(request.headers.get('content-length')) > max) return null;
+  if (request.body === null) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return bytes;
 }
 
 function withCommonHeaders(res: Response): Response {
@@ -92,7 +134,32 @@ export function createApp({ model, now = Date.now }: AppOptions) {
     const origin = request.headers.get('origin');
     if (origin !== null && origin !== '' && !ALLOWED_ORIGINS.includes(origin)) return jsonRpcError(403, 'Origin not allowed');
     if (request.method !== 'POST') return jsonRpcError(405, 'Method not allowed. Send MCP requests with POST.', { Allow: 'POST' });
-    return withCommonHeaders(await handler.fetch(request));
+    // The SDK answers a POST that is not application/json with 415 before reading its body.
+    if (!isJsonContentType(request.headers.get('content-type'))) return withCommonHeaders(await handler.fetch(request));
+
+    // Read the body once, under the same 64 KiB cap for a declared Content-Length and a streamed body.
+    let body: Uint8Array | null;
+    try {
+      body = await readBody(request, MAX_BODY_BYTES);
+    } catch {
+      return jsonRpcError(400, 'Parse error: the request body could not be read', {}, -32700);
+    }
+    if (body === null) return jsonRpcError(413, `Request body over ${MAX_BODY_BYTES} bytes`);
+    // Decoded as the SDK decodes it (UTF-8, a byte-order mark dropped).
+    const text = new TextDecoder().decode(body);
+    let parsed: unknown;
+    try {
+      parsed = text ? JSON.parse(text) : undefined;
+    } catch {
+      parsed = undefined;
+    }
+    // Each batched message runs a tool, so one small POST could cost many calls: cap batches.
+    if (Array.isArray(parsed) && parsed.length > MAX_BATCH_MESSAGES) {
+      return jsonRpcError(400, `JSON-RPC batches of more than ${MAX_BATCH_MESSAGES} messages are not supported`, {}, -32600);
+    }
+    if (parsed !== undefined) return withCommonHeaders(await handler.fetch(request, { parsedBody: parsed }));
+    // Empty or not JSON: give the SDK the same bytes, so it answers exactly as it did before this check.
+    return withCommonHeaders(await handler.fetch(new Request(request.url, { method: request.method, headers: request.headers, body })));
   }
 
   function status(method: string): Response {

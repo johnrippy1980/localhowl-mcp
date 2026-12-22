@@ -71,6 +71,12 @@ describe('server card', () => {
     expect(validate({ ...card, $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server-card.schema.json' })).toBe(false);
   });
 
+  it('is version 1.1.0, like serverInfo and status.json (the tool shapes changed in 1.1.0)', () => {
+    expect(SERVER_VERSION).toBe('1.1.0');
+    expect(buildCard().version).toBe('1.1.0');
+    expect(CARD_BODY).toContain('"version": "1.1.0"');
+  });
+
   it('matches the serverInfo and endpoint', () => {
     const card = buildCard();
     expect(card.name).toBe(SERVER_NAME);

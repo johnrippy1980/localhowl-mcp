@@ -11,17 +11,22 @@ const SITE_HOSTS = new Set(['www.localhowl.com', 'localhowl.com']);
 
 export type Normalized = { ok: true; id: string } | { ok: false; reason: string; hint: string };
 
+/** "www.localhowl.com/..." or "localhowl.com/..." written without a scheme. */
+const SCHEMELESS_SITE_URL = /^(?:www\.)?localhowl\.com(?:[/?#]|$)/i;
+
 export function normalizeId(input: string): Normalized {
   const raw = input.trim();
   if (!raw) return { ok: false, reason: 'empty id', hint: '' };
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f\\]/.test(raw)) return { ok: false, reason: 'id contains a control character or backslash', hint: raw };
+  // Only a query or a fragment: there is no path to serve.
+  if (raw.startsWith('?') || raw.startsWith('#')) return { ok: false, reason: 'not a page path', hint: raw };
 
   let path: string;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith('//')) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith('//') || SCHEMELESS_SITE_URL.test(raw)) {
     let u: URL;
     try {
-      u = new URL(raw.startsWith('//') ? `https:${raw}` : raw);
+      u = new URL(raw.startsWith('//') ? `https:${raw}` : SCHEMELESS_SITE_URL.test(raw) ? `https://${raw}` : raw);
     } catch {
       return { ok: false, reason: 'not a valid URL', hint: raw };
     }

@@ -12,17 +12,24 @@
  * - redirects are not followed (a page that redirects is skipped)
  * - the first 429 or 5xx stops the run and data/ is left as it was
  *
- * Exit codes: 0 ok; 1 stopped (429/5xx/network/budget), data/ unchanged;
- * 2 a content guard failed, data/ unchanged; 3 written, but the pricing
- * guard failed, so the server withholds pricing until it is fixed.
+ * The pricing guard and the price scan are the server's own: the script builds
+ * the same model the server builds from the new copy. Text outside the pages
+ * with an unapproved amount (an llms.txt bullet, a brand fact, a guide other
+ * than services-and-pricing, a catalog service) is printed as a warning only:
+ * the server withholds that text by itself.
+ *
+ * Exit codes: 0 ok (warnings included); 1 stopped (429/5xx/network/budget),
+ * data/ unchanged; 2 a content guard failed, data/ unchanged; 3 written, but
+ * the pricing guard failed, so the server withholds pricing until it is
+ * fixed. Any other error also exits non-zero.
  */
 
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { sha256Hex, skillFile, skillsIndexEntries, type CheckedJson, type PageIndexEntry, type SkillRecord, type SourceMeta } from '../src/data.js';
+import { sha256Hex, skillFile, skillsIndexEntries, type CheckedJson, type PageIndexEntry, type SkillRecord, type Snapshot, type SourceMeta } from '../src/data.js';
 import { SITE_HOST, SITE_ORIGIN, SNAPSHOT_USER_AGENT } from '../src/identity.js';
-import { candidateStatements, evaluatePricingGuard, PRICING_PAGE_ID, scanText } from '../src/pricing.js';
+import { buildModel, textFindingWarnings } from '../src/model.js';
 import {
   fileForId,
   hoursFromContactBullet,
@@ -363,7 +370,23 @@ async function main(): Promise<number> {
 
     // ----- guards -----
     const guards = contentGuards(llms, catalog, skills);
-    const pricing = evaluatePricingGuard(llms, skills);
+    const counts = { pages: 0, posts: 0, case_studies: 0, total: pages.length };
+    for (const p of pages) counts[p.section]++;
+    const sources = { llmsTxt: meta(llmsRes), aiCatalog: meta(catalogRes), skillsIndex: meta(indexRes), sitemaps: sitemapSources };
+    const checkedAt = new Date().toISOString();
+
+    // The model the server will build from this copy: the same pricing guard and the same price scan.
+    const copy: Snapshot = {
+      checked: { checkedAt, generator: 'scripts/snapshot.ts', origin: SITE_ORIGIN, requests: f.count, counts, skipped, guards: {}, sources },
+      llmsTxt: { meta: sources.llmsTxt, text: llmsRes.text },
+      aiCatalog: { meta: sources.aiCatalog, json: catalog },
+      skillsIndex: { meta: sources.skillsIndex, json: skillsIndex },
+      skills,
+      pages: pages.map((p) => ({ ...p, text: pageFiles.get(p.file)!.toString('utf8') })),
+      dropped: [],
+    };
+    const model = buildModel(copy);
+    const pricing = model.guard;
     guards.pricing = { ok: pricing.ok, detail: pricing.detail };
     for (const s of skills) guards[`skill:${s.name}`] = { ok: s.verified, detail: s.verified ? 'digest matches the index' : `digest ${s.digest} != ${s.expectedDigest}` };
 
@@ -381,12 +404,11 @@ async function main(): Promise<number> {
       guards.pageCount = { ok: pages.length > 0, detail: `first snapshot: ${pages.length} pages` };
     }
 
-    const counts = { pages: 0, posts: 0, case_studies: 0, total: pages.length };
-    for (const p of pages) counts[p.section]++;
-
     console.log(`kept: ${counts.total} (pages ${counts.pages}, posts ${counts.posts}, case_studies ${counts.case_studies}); skipped: ${skipped.length}`);
     for (const s of skipped) console.log(`  skipped ${s.url}: ${s.reason}`);
     for (const [name, g] of Object.entries(guards)) console.log(`  guard ${g.ok ? 'ok  ' : 'FAIL'} ${name}: ${g.detail}`);
+    // Text outside the pages with an unapproved amount: a warning, not a failure (the server withholds that text itself).
+    for (const warning of textFindingWarnings(model)) console.warn(`  ${warning}`);
 
     const blocking = ['phone', 'rules', 'hours', 'businessNode', 'pageCount', 'pagesChanged'].filter((k) => guards[k] && !guards[k].ok);
     const overridable = new Set(['pageCount', 'pagesChanged']);
@@ -397,23 +419,20 @@ async function main(): Promise<number> {
       return 2;
     }
 
-    // Price scan report (informational: the server decides at runtime).
-    const approved = pricing.ok ? pricing.statements : candidateStatements(skills);
-    for (const p of pages) {
-      const scan = scanText(p.id, pageFiles.get(p.file)!.toString('utf8'), approved, p.description ? [p.description] : []);
-      const cls = p.id === PRICING_PAGE_ID ? 'fees' : scan.cls;
-      if (scan.dollarLines.length) console.log(`  $ ${cls.padEnd(8)} ${p.id} (${scan.dollarLines.length} line(s))`);
+    // Price scan report (informational: the server decides at runtime; npm run price-report has the details).
+    for (const p of model.pages) {
+      if (p.scan.dollarLines.length) console.log(`  $ ${p.scan.cls.padEnd(8)} ${p.id} (${p.scan.dollarLines.length} line(s))`);
     }
 
     const checked: CheckedJson = {
-      checkedAt: new Date().toISOString(),
+      checkedAt,
       generator: 'scripts/snapshot.ts',
       origin: SITE_ORIGIN,
       requests: f.count,
       counts,
       skipped,
       guards,
-      sources: { llmsTxt: meta(llmsRes), aiCatalog: meta(catalogRes), skillsIndex: meta(indexRes), sitemaps: sitemapSources },
+      sources,
     };
 
     const files = new Map<string, Buffer | string>();
@@ -428,7 +447,9 @@ async function main(): Promise<number> {
     console.log(`wrote ${files.size} files to ${DATA_DIR} (checkedAt ${checked.checkedAt})`);
     printLog(f);
     if (!pricing.ok) {
-      console.error(`PRICING GUARD FAILED: ${pricing.detail}. The server will withhold pricing until llms.txt and the pricing skill agree.`);
+      console.error(
+        `PRICING GUARD FAILED: ${pricing.detail}. The server will withhold pricing until llms.txt, the services-and-pricing guide and the /pricing page agree.`,
+      );
       return 3;
     }
     return 0;

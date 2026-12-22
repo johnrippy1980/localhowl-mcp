@@ -1,5 +1,5 @@
 {
-  "identifier": "urn:air:www.localhowl.com:mcp:website",
+  "identifier": "urn:air:www.localhowl.com:website:mcp",
   "displayName": "Local Howl website MCP server",
   "type": "application/mcp-server-card+json",
   "url": "https://mcp.localhowl.com/mcp/server-card",

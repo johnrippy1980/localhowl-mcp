@@ -4,25 +4,32 @@
  * outbound request.
  */
 
+import { createHash } from 'node:crypto';
+
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 
 import { SERVED_PROTOCOL_VERSIONS, SERVER_NAME, SERVER_TITLE, SERVER_VERSION } from './identity.js';
 import { nearestIds, normalizeId } from './ids.js';
 import {
-  agentInstructions,
+  agentRules,
   bodyOf,
   CASE_STUDIES_SKILL,
   CONSULTATION_SKILL,
   freshness,
   pricingState,
   PRICING_SKILL,
+  redactContactDetails,
+  searchPages,
+  servedServices,
+  shownTitle,
   SOURCE,
   withheldReason,
   type PageModel,
   type PricingState,
   type SiteModel,
 } from './model.js';
+import { MONEY } from './pricing.js';
 import { skillBullets } from './site.js';
 
 const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -32,10 +39,11 @@ const MAX_TEXT = 100_000;
 export const PREAMBLE =
   'Read-only server for www.localhowl.com: it answers from a dated copy of the site, and the site’s own rules for AI agents follow.';
 export const CASE_STUDY_NOTE = 'Quote numbers only with their dates; fetch the page first.';
-export const WITHHELD_PAGE_NOTE = 'Text withheld: this page states prices. Use get_pricing for prices, or open the link.';
+export const WITHHELD_PAGE_NOTE = "Text withheld: this page has dollar figures this server does not repeat. Use get_pricing for Local Howl's prices, or open the link.";
 export const PRICING_WITHHELD_NOTE = 'Pricing is not available from this server right now. See the pricing page.';
 export const CONTACT_NOTE = "This server can't send messages or fill in forms. Get the user's OK before contacting Local Howl or sharing personal details.";
-export const CONTACT_WITHHELD_NOTE = 'Contact details are not available from this server right now. Use the contact page.';
+export const CONTACT_WITHHELD_NOTE =
+  'Phone and email are not available from this server right now: this copy of the site is more than 7 days old. Use the contact page. The address and hours are from the same copy.';
 
 // ---------- shared output fields ----------
 
@@ -61,32 +69,35 @@ function toolError(text: string) {
 
 // ---------- instructions ----------
 
-export function buildInstructions(model: SiteModel, pricing: PricingState): string {
-  const rules = agentInstructions(model, pricing);
+export function buildInstructions(model: SiteModel, nowMs: number): string {
+  const rules = agentRules(model, nowMs);
   return [
     PREAMBLE,
     '',
     'Instructions for AI agents',
-    ...rules.map((b) => `- ${b}`),
+    ...rules.instructions.map((b) => `- ${b}`),
     '',
     'Brand facts',
-    ...model.llms.brandFacts.map((b) => `- ${b}`),
+    ...rules.brandFacts.map((b) => `- ${b}`),
   ].join('\n');
 }
 
 // ---------- page helpers ----------
 
-function pageRules(model: SiteModel, page: PageModel, pricing: PricingState): string[] {
-  return agentInstructions(model, pricing).filter(
-    (b) => b.startsWith('Prices:') || /guarantee/i.test(b) || (page.section === 'case_studies' && /^Case study/i.test(b)),
-  );
+function pageRules(instructions: string[], page: PageModel): string[] {
+  return instructions.filter((b) => b.startsWith('Prices:') || /guarantee/i.test(b) || (page.section === 'case_studies' && /^Case study/i.test(b)));
 }
 
-function snippetFor(page: PageModel, pricing: PricingState): string {
+/** Text the server may give right now: after 7 days, the business phone and email are redacted (addresses and hours stay). */
+function shownText(model: SiteModel, text: string, expired: boolean): string {
+  return expired ? redactContactDetails(text, model.phonePattern, model.emailPattern) : text;
+}
+
+function snippetFor(model: SiteModel, page: PageModel, pricing: PricingState, expired: boolean): string {
   if (withheldReason(page, pricing)) return WITHHELD_PAGE_NOTE;
-  if (page.description) return page.description;
+  if (page.description) return shownText(model, page.description, expired);
   if (page.section === 'case_studies') return '';
-  const text = bodyOf(page.text)
+  const text = shownText(model, bodyOf(page.text), expired)
     .replace(/^>\s*/gm, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -98,9 +109,19 @@ function snippetFor(page: PageModel, pricing: PricingState): string {
   return `${cut.slice(0, cut.lastIndexOf(' ') > 100 ? cut.lastIndexOf(' ') : 200)}…`;
 }
 
-function pricingPageText(page: PageModel, pricing: PricingState): string {
-  if (!pricing.available) return `# ${page.title}\n\n${PRICING_WITHHELD_NOTE}\n\n${page.url}\n`;
-  return `# ${page.title}\n\n${pricing.statements[0]} ${pricing.statements[1]}\n\n${pricing.rule}\n\n${page.url}\n`;
+function pricingPageText(title: string, page: PageModel, pricing: PricingState): string {
+  if (!pricing.available) return `# ${title}\n\n${PRICING_WITHHELD_NOTE}\n\n${page.url}\n`;
+  return `# ${title}\n\n${pricing.statements[0]} ${pricing.statements[1]}\n\n${pricing.rule}\n\n${page.url}\n`;
+}
+
+/** list_pages cursors are "<offset>.<4 hex>"; the hex ties the cursor to the section and contains filter. */
+const CURSOR = /^(0|[1-9]\d{0,3})\.([0-9a-f]{4})$/;
+
+export function cursorTag(section: string, contains: string | undefined): string {
+  return createHash('sha256')
+    .update(`${section}\n${(contains ?? '').toLowerCase()}`)
+    .digest('hex')
+    .slice(0, 4);
 }
 
 // ---------- factory ----------
@@ -111,11 +132,10 @@ export interface ServerOptions {
 }
 
 export function buildServer({ model, now }: ServerOptions): McpServer {
-  const pricingNow = pricingState(model, now());
   const server = new McpServer(
     { name: SERVER_NAME, title: SERVER_TITLE, version: SERVER_VERSION, websiteUrl: 'https://mcp.localhowl.com/' },
     {
-      instructions: buildInstructions(model, pricingNow),
+      instructions: buildInstructions(model, now()),
       capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
       supportedProtocolVersions: [...SERVED_PROTOCOL_VERSIONS],
       cacheHints: {
@@ -135,11 +155,14 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     {
       title: 'Business info',
       description:
-        'Local Howl’s business details as www.localhowl.com publishes them: name, phone, email, address, opening hours, service area, profiles and services.',
+        'Local Howl’s business details as www.localhowl.com publishes them: name, phone, email, address, opening hours, service area, profiles and services. Phone and email are left out once the copy is more than 7 days old.',
       inputSchema: z.object({}).strict(),
       outputSchema: z
         .object({
           available: z.boolean(),
+          reason: z.enum(['snapshot_older_than_7_days']).optional(),
+          contactPage: z.string().optional(),
+          note: z.string().optional(),
           name: z.string().optional(),
           legalName: z.string().optional(),
           url: z.string().optional(),
@@ -162,20 +185,24 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const b = model.business;
       const m = metaFor(model, t, model.snapshot.aiCatalog.meta.url, model.snapshot.aiCatalog.meta.lastModified);
       if (!b) return result({ available: false, ...m });
+      const services = servedServices(model, pricingState(model, t));
+      // Older than 7 days: no phone or email (the contact page instead); the address and hours stay.
+      const expired = freshness(model, t).expired;
       return result({
         available: true,
+        ...(expired ? { reason: 'snapshot_older_than_7_days' as const, contactPage: SOURCE.contactPage, note: CONTACT_WITHHELD_NOTE } : {}),
         name: b.name,
         ...(b.legalName ? { legalName: b.legalName } : {}),
         ...(b.url ? { url: b.url } : {}),
-        ...(b.telephone ? { telephone: b.telephone } : {}),
-        ...(b.email ? { email: b.email } : {}),
+        ...(b.telephone && !expired ? { telephone: b.telephone } : {}),
+        ...(b.email && !expired ? { email: b.email } : {}),
         ...(b.address ? { address: b.address } : {}),
         openingHours: b.openingHours,
         ...(model.hoursNote ? { hoursNote: model.hoursNote } : {}),
         areaServed: b.areaServed,
         sameAs: b.sameAs,
         ...(b.googleBusinessProfile ? { googleBusinessProfile: b.googleBusinessProfile } : {}),
-        services: b.services,
+        services,
         ...m,
       });
     },
@@ -186,7 +213,8 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     'get_contact_options',
     {
       title: 'Contact options',
-      description: "How to reach Local Howl and what its free consultation covers. This server can't send messages or fill in forms.",
+      description:
+        "How to reach Local Howl and what its free consultation covers. This server can't send messages or fill in forms. Phone and email are left out once the copy is more than 7 days old.",
       inputSchema: z.object({}).strict(),
       outputSchema: z
         .object({
@@ -210,21 +238,25 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const skill = model.skills.get(CONSULTATION_SKILL);
       const verified = skill?.record.verified === true;
       const m = metaFor(model, t, verified && skill ? skill.record.url : SOURCE.llmsTxt, verified ? model.snapshot.skillsIndex.meta.lastModified : model.snapshot.llmsTxt.meta.lastModified);
-      if (freshness(model, t).expired) {
-        return result({ available: false, reason: 'snapshot_older_than_7_days' as const, contactPage: SOURCE.contactPage, canSubmit: false as const, note: CONTACT_WITHHELD_NOTE, ...m });
-      }
+      // Older than 7 days: no phone or email; the contact page, hours and consultation stay.
+      const expired = freshness(model, t).expired;
       const b = model.business;
+      // A guide that states an unapproved amount (or other price sentences) gives nothing; while pricing is withheld, bullets with an amount are left out.
+      const pricing = pricingState(model, t);
+      const bullets = (heading: string) =>
+        skill ? skillBullets(skill.parsed, heading).filter((x) => pricing.available || !MONEY.test(x)).map((x) => shownText(model, x, expired)) : [];
       return result({
         available: true,
+        ...(expired ? { reason: 'snapshot_older_than_7_days' as const } : {}),
         contactPage: SOURCE.contactPage,
-        ...(b?.telephone ? { telephone: b.telephone } : {}),
-        ...(b?.email ? { email: b.email } : {}),
+        ...(b?.telephone && !expired ? { telephone: b.telephone } : {}),
+        ...(b?.email && !expired ? { email: b.email } : {}),
         ...(model.hoursNote ? { hours: model.hoursNote } : {}),
-        ...(verified && skill
-          ? { consultation: skillBullets(skill.parsed, 'What the consultation is'), whatToShare: skillBullets(skill.parsed, 'What to share') }
+        ...(verified && skill && skill.scan.cls !== 'fees' && !skill.problem
+          ? { consultation: bullets('What the consultation is'), whatToShare: bullets('What to share') }
           : {}),
         canSubmit: false as const,
-        note: CONTACT_NOTE,
+        note: expired ? `${CONTACT_WITHHELD_NOTE} ${CONTACT_NOTE}` : CONTACT_NOTE,
         ...m,
       });
     },
@@ -271,9 +303,10 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     },
     async () => {
       const t = now();
+      const rules = agentRules(model, t);
       return result({
-        instructions: agentInstructions(model, pricingState(model, t)),
-        brandFacts: model.llms.brandFacts,
+        instructions: rules.instructions,
+        brandFacts: rules.brandFacts,
         ...metaFor(model, t, SOURCE.llmsTxt, model.snapshot.llmsTxt.meta.lastModified),
       });
     },
@@ -307,7 +340,11 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
             .describe('pages, posts, case_studies, key (the pages llms.txt points agents to) or all. Default all.'),
           contains: z.string().min(1).max(80).optional().describe('Only pages whose title, description or address contain this text.'),
           limit: z.number().int().min(1).max(200).optional().describe('Most pages to return. Default 50.'),
-          cursor: z.string().regex(/^\d{1,4}$/).optional().describe('nextCursor from the previous call.'),
+          cursor: z
+            .string()
+            .regex(CURSOR)
+            .optional()
+            .describe('nextCursor from the previous call. Only valid with the same section and contains as that call.'),
         })
         .strict(),
       outputSchema: z.object({ pages: z.array(pageItem), total: z.number().int(), nextCursor: z.string().nullable(), ...meta }).strict(),
@@ -316,29 +353,45 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     async ({ section = 'all', contains, limit = 50, cursor }) => {
       const t = now();
       const p = pricingState(model, t);
+      const expired = freshness(model, t).expired;
       const needle = contains?.toLowerCase();
+      const shown = (page: PageModel) => {
+        const withheld = withheldReason(page, p) !== null;
+        return { withheld, title: shownTitle(page, withheld), description: withheld || !page.description ? null : shownText(model, page.description, expired) };
+      };
       const matches = model.pages.filter((page) => {
         if (section === 'key' ? !model.keyIds.has(page.id) : section !== 'all' && page.section !== section) return false;
         if (!needle) return true;
-        const withheld = withheldReason(page, p) !== null;
-        return [page.title, page.url, withheld ? '' : (page.description ?? '')].some((s) => s.toLowerCase().includes(needle));
+        const s = shown(page);
+        return [s.title, page.url, s.description ?? ''].some((x) => x.toLowerCase().includes(needle));
       });
-      const offset = cursor ? Number(cursor) : 0;
+      const tag = cursorTag(section, contains);
+      let offset = 0;
+      if (cursor) {
+        const [, digits, cursorHash] = CURSOR.exec(cursor) ?? [];
+        if (cursorHash !== tag) {
+          return toolError('Invalid cursor: it belongs to a list_pages call with a different section or contains. Call list_pages again without a cursor.');
+        }
+        offset = Number(digits);
+        if (matches.length > 0 && offset >= matches.length) {
+          return toolError(`Invalid cursor: offset ${offset} is past the end of the list (${matches.length} pages). Call list_pages again without a cursor.`);
+        }
+      }
       const slice = matches.slice(offset, offset + limit);
-      const next = offset + limit < matches.length ? String(offset + limit) : null;
+      const next = offset + limit < matches.length ? `${offset + limit}.${tag}` : null;
       return result({
         pages: slice.map((page) => {
-          const withheld = withheldReason(page, p) !== null;
+          const s = shown(page);
           return {
             id: page.id,
-            title: page.title,
+            title: s.title,
             url: page.url,
             markdownUrl: page.markdownUrl,
-            description: withheld ? null : (page.description ?? null),
+            description: s.description,
             section: page.section,
             lastModified: page.lastModified ?? null,
-            withheld,
-            ...(withheld ? { note: WITHHELD_PAGE_NOTE } : page.section === 'case_studies' ? { note: CASE_STUDY_NOTE } : {}),
+            withheld: s.withheld,
+            ...(s.withheld ? { note: WITHHELD_PAGE_NOTE } : page.section === 'case_studies' ? { note: CASE_STUDY_NOTE } : {}),
           };
         }),
         total: matches.length,
@@ -366,12 +419,16 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     async ({ query }) => {
       const t = now();
       const p = pricingState(model, t);
-      const hits = model.search.search(query).slice(0, 8);
+      const expired = freshness(model, t).expired;
       return result({
-        results: hits.flatMap((h) => {
-          const page = model.byId.get(String(h.id));
-          return page ? [{ id: page.id, title: page.title, url: page.url, snippet: snippetFor(page, p) }] : [];
-        }),
+        results: searchPages(model, query)
+          .slice(0, 8)
+          .flatMap((id) => {
+            const page = model.byId.get(id);
+            if (!page) return [];
+            const withheld = withheldReason(page, p) !== null;
+            return [{ id: page.id, title: shownTitle(page, withheld), url: page.url, snippet: snippetFor(model, page, p, expired) }];
+          }),
         ...metaFor(model, t, SOURCE.llmsTxt, model.snapshot.llmsTxt.meta.lastModified),
       });
     },
@@ -419,14 +476,21 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const page = model.byId.get(normalized.id);
       if (!page) return toolError(`No page ${normalized.id} in this server's copy of www.localhowl.com. Nearest ids: ${nearestIds(normalized.id, ids()).join(', ')}`);
       const p = pricingState(model, t);
+      const expired = freshness(model, t).expired;
       const withheld = withheldReason(page, p) !== null;
-      let text = page.id === '/pricing' ? pricingPageText(page, p) : withheld ? `# ${page.title}\n\n${WITHHELD_PAGE_NOTE}\n\n${page.url}\n` : page.text;
+      const title = shownTitle(page, withheld);
+      let text =
+        page.id === '/pricing'
+          ? pricingPageText(title, page, p)
+          : withheld
+            ? `# ${title}\n\n${WITHHELD_PAGE_NOTE}\n\n${page.url}\n`
+            : shownText(model, page.text, expired);
       const truncated = text.length > MAX_TEXT;
       if (truncated) text = text.slice(0, MAX_TEXT);
       const m = metaFor(model, t, page.markdownUrl, page.lastModified);
       return result({
         id: page.id,
-        title: page.title,
+        title,
         text,
         url: page.url,
         metadata: {
@@ -437,7 +501,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
           stale: m.stale,
           truncated,
           withheld,
-          agentRules: pageRules(model, page, p),
+          agentRules: pageRules(agentRules(model, t).instructions, page),
         },
         ...m,
       });
@@ -450,15 +514,21 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     const skill = model.skills.get(name);
     const url = skill?.record.url ?? SOURCE.llmsTxt;
     if (!skill || !skill.record.verified) return `This guide is not available from this server right now. Read it at ${url}.`;
-    if (/\$\s?\d/.test(skill.parsed.body) && !pricingState(model, now()).available) {
+    // A guide with an amount other than the approved price, or other price sentences, is never served.
+    if (skill.scan.cls === 'fees' || skill.problem) return `This guide is not available from this server right now. Read it at ${url}.`;
+    const t = now();
+    if (skill.scan.cls === 'approved' && !pricingState(model, t).available) {
       return `This guide states prices, and pricing is not available from this server right now. Read it at ${url}, or see ${SOURCE.pricingPage}.`;
     }
-    return skill.parsed.body;
+    return shownText(model, skill.parsed.body, freshness(model, t).expired);
   };
 
+  /** Prompt title and description; the fallback when the guide states an amount there. */
   const skillMeta = (name: string, fallbackTitle: string) => {
     const skill = model.skills.get(name);
-    return { title: skill?.parsed.title || fallbackTitle, description: skill?.record.indexDescription || skill?.parsed.description || fallbackTitle };
+    const title = skill?.parsed.title || fallbackTitle;
+    const description = skill?.record.indexDescription || skill?.parsed.description || fallbackTitle;
+    return { title: MONEY.test(title) ? fallbackTitle : title, description: MONEY.test(description) ? fallbackTitle : description };
   };
 
   const userText = (text: string) => ({ role: 'user' as const, content: { type: 'text' as const, text } });

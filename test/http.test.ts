@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_BODY_BYTES } from '../src/identity.js';
-import { app, BASE, initialize, rpc } from './helpers.js';
+import { MAX_BATCH_MESSAGES, MAX_BODY_BYTES } from '../src/identity.js';
+import { app, BASE, initialize, REFRESH, rpc } from './helpers.js';
 
 const post = (headers: Record<string, string>, body: NonNullable<RequestInit['body']> = JSON.stringify(initialize('2025-06-18'))) =>
   new Request(BASE, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body });
+
+const ping = (id: number) => ({ jsonrpc: '2.0', id, method: 'ping' });
+
+/** Every JSON-RPC message in an SSE response body. */
+const sseMessages = (body: string) =>
+  body
+    .split('\n')
+    .filter((l) => l.startsWith('data: '))
+    .map((l) => JSON.parse(l.slice(6)));
 
 describe('/mcp transport rules', () => {
   it('GET and DELETE get 405', async () => {
@@ -97,6 +106,98 @@ describe('/mcp transport rules', () => {
   });
 });
 
+describe('JSON-RPC batches', () => {
+  const legacy = { 'mcp-protocol-version': '2025-03-26' };
+
+  it(`a batch of more than ${MAX_BATCH_MESSAGES} messages gets 400 -32600`, async () => {
+    for (const size of [5, 101]) {
+      const res = await app().fetch(post(legacy, JSON.stringify(Array.from({ length: size }, (_, i) => ping(i + 1)))));
+      expect(res.status, String(size)).toBe(400);
+      expect(res.headers.get('x-robots-tag')).toBe('noindex');
+      expect(await res.json()).toEqual({
+        jsonrpc: '2.0',
+        error: { code: -32600, message: 'JSON-RPC batches of more than 4 messages are not supported' },
+        id: null,
+      });
+    }
+  });
+
+  it('a batch of 2 still works with MCP-Protocol-Version 2025-03-26', async () => {
+    const batch = [ping(1), { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_pricing', arguments: {} } }];
+    const res = await app().fetch(post(legacy, JSON.stringify(batch)));
+    expect(res.status).toBe(200);
+    const messages = sseMessages(await res.text());
+    expect(messages.map((m) => m.id).sort()).toEqual([1, 2]);
+    expect(messages.find((m) => m.id === 2).result.structuredContent.available).toBe(true);
+  });
+
+  it('a batch of 4 is the largest accepted', async () => {
+    const res = await app().fetch(post(legacy, JSON.stringify([ping(1), ping(2), ping(3), ping(4)])));
+    expect(res.status).toBe(200);
+    expect(sseMessages(await res.text())).toHaveLength(4);
+  });
+
+  it('an oversized body still gets 413, batch or not, before it is parsed', async () => {
+    const big = JSON.stringify(Array.from({ length: 6 }, (_, i) => ({ ...ping(i + 1), params: { _meta: { pad: 'x'.repeat(MAX_BODY_BYTES / 4) } } })));
+    expect(Buffer.byteLength(big)).toBeGreaterThan(MAX_BODY_BYTES);
+    expect((await app().fetch(post({ 'content-length': String(Buffer.byteLength(big)) }, big))).status).toBe(413);
+    expect((await app().fetch(post({}, big))).status).toBe(413);
+  });
+});
+
+describe('malformed bodies keep the errors they had before the batch check', () => {
+  const json = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
+  // Recorded from the server before the batch check was added (same status, code and message).
+  const cases: [string, Record<string, string>, NonNullable<RequestInit['body']>, number, number, string][] = [
+    ['invalid JSON', json, '{not json', 400, -32700, 'Parse error: Invalid JSON'],
+    ['empty body', json, '', 400, -32700, 'Parse error: Invalid JSON'],
+    ['truncated JSON', json, '{"jsonrpc":"2.0","id":1,"method":"tools/list"', 400, -32700, 'Parse error: Invalid JSON'],
+    ['invalid UTF-8', json, new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), 400, -32700, 'Parse error: Invalid JSON'],
+    // 30 KiB of bytes that decode to 90 KiB of text: still judged on the bytes received, as before.
+    ['30 KiB of invalid UTF-8', json, new Uint8Array(30 * 1024).fill(0xff), 400, -32700, 'Parse error: Invalid JSON'],
+    ['empty batch', json, '[]', 400, -32600, 'Bad Request: empty JSON-RPC batch'],
+    ['empty object', json, '{}', 400, -32600, 'Bad Request: the request body is not a valid JSON-RPC message'],
+    ['a string', json, '"hello"', 400, -32600, 'Bad Request: the request body is not a valid JSON-RPC message'],
+    ['null', json, 'null', 400, -32600, 'Bad Request: the request body is not a valid JSON-RPC message'],
+    ['a batch of numbers', json, '[1,2]', 400, -32600, 'Bad Request: JSON-RPC batch contains an invalid message'],
+    ['invalid JSON without Accept', { 'content-type': 'application/json' }, '{not json', 406, -32000, 'Not Acceptable: Client must accept both application/json and text/event-stream'],
+    ['JSON sent as text/plain', { ...json, 'content-type': 'text/plain' }, JSON.stringify(ping(1)), 415, -32000, 'Unsupported Media Type: Content-Type must be application/json'],
+    [
+      'initialize batched with another message',
+      json,
+      JSON.stringify([initialize('2025-03-26'), ping(2)]),
+      400,
+      -32600,
+      'Invalid Request: Only one initialization request is allowed',
+    ],
+  ];
+  for (const [label, headers, body, status, code, message] of cases) {
+    it(label, async () => {
+      const res = await app().fetch(new Request(BASE, { method: 'POST', headers, body }));
+      expect(res.status).toBe(status);
+      expect(((await res.json()) as any).error).toEqual({ code, message });
+    });
+  }
+
+  it('a body whose stream fails gets 400 -32700', async () => {
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.error(new Error('connection reset'));
+      },
+    });
+    // Node's fetch needs duplex for a stream body
+    const res = await app().fetch(new Request(BASE, { method: 'POST', headers: json, body: stream, duplex: 'half' } as RequestInit));
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as any).error).toEqual({ code: -32700, message: 'Parse error: the request body could not be read' });
+  });
+
+  it('a JSON body with a byte-order mark is still served', async () => {
+    const res = await app().fetch(post({ 'mcp-protocol-version': '2025-06-18' }, `\uFEFF${JSON.stringify(ping(1))}`));
+    expect(res.status).toBe(200);
+    expect(sseMessages(await res.text())).toEqual([{ result: {}, jsonrpc: '2.0', id: 1 }]);
+  });
+});
+
 describe('everything else is a plain 404', () => {
   const paths = [
     '/',
@@ -139,8 +240,13 @@ describe('/status.json', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('x-robots-tag')).toBe('noindex');
     const body = (await res.json()) as any;
-    expect(body).toMatchObject({ name: 'com.localhowl/website', version: '1.0.0', stale: false, pricing: 'available' });
+    expect(body).toMatchObject({ name: 'com.localhowl/website', version: '1.1.0', stale: false, pricing: 'available' });
     expect(body.pages.total).toBeGreaterThan(50);
+  });
+
+  it.skipIf(REFRESH)('reports today’s five withheld pages', async () => {
+    const body = (await (await app().fetch(new Request('http://localhost/status.json'))).json()) as any;
+    expect(body).toMatchObject({ withheldPages: 5, pages: { total: 107, pages: 67, posts: 13, case_studies: 27 } });
   });
 
   it('shows stale and withheld for an old snapshot', async () => {

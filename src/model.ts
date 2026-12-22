@@ -1,7 +1,8 @@
 /**
  * The site model the tools answer from: the parsed snapshot plus everything
  * that depends on the clock (staleness, whether pricing may be stated, which
- * pages are withheld). Built once per snapshot; the clock is read per call.
+ * pages are withheld, whether the phone and email may be given). Built once
+ * per snapshot; the clock is read per call.
  */
 
 import MiniSearch from 'minisearch';
@@ -11,15 +12,32 @@ import { CONTACT_PAGE_URL, LLMS_TXT_URL, PRICING_PAGE_URL, SITE_ORIGIN, STALE_AF
 import {
   candidateStatements,
   CASE_STUDIES_SKILL,
+  consultationProblem,
   CONSULTATION_SKILL,
   evaluatePricingGuard,
+  mergeScans,
+  MONEY,
   PRICING_PAGE_ID,
   PRICING_SKILL,
+  REVIEWED_CLIENT_FIGURES,
   scanPage,
+  scanText,
+  TEXT_ID,
+  type PriceClass,
   type PriceScan,
   type PricingGuard,
+  type ReviewedFigure,
 } from './pricing.js';
-import { hoursFromContactBullet, parseLlmsTxt, parseSkill, type ParsedLlms, type ParsedSkill, type SectionId } from './site.js';
+import {
+  hoursFromContactBullet,
+  parseLlmsTxt,
+  parseSkill,
+  phoneDigits,
+  phoneNumbersIn,
+  type ParsedLlms,
+  type ParsedSkill,
+  type SectionId,
+} from './site.js';
 
 export interface PageModel extends PageRecord {
   scan: PriceScan;
@@ -28,6 +46,46 @@ export interface PageModel extends PageRecord {
 export interface SkillModel {
   record: SkillRecord;
   parsed: ParsedSkill;
+  /** Price scan of the body (approved sentences removed) and the descriptions. */
+  scan: PriceScan;
+  /** Why the guide is withheld although its digest matches (the consultation guide quoting other price sentences). */
+  problem?: string;
+}
+
+/** One piece of agent-facing text that is not a page, and how the price scan read it. */
+export interface TextScan {
+  /** The price scan and REVIEWED_CLIENT_FIGURES id: llms:bullet, llms:brand-fact, skill:<name> or catalog:service. */
+  id: string;
+  /** Where the text is, for people: "llms.txt brand fact 13". */
+  where: string;
+  text: string;
+  scan: PriceScan;
+  /** The llms.txt Prices bullet: checked by the pricing guard, never a finding. */
+  prices?: true;
+}
+
+/** Agent-facing text outside the pages with an amount other than the approved price: withheld on its own. */
+export interface TextFinding {
+  id: string;
+  where: string;
+  /** The lines with the unapproved amount. */
+  lines: string[];
+}
+
+/** One llms.txt bullet (an instruction or a brand fact) and how the price scan classed it. */
+export interface RuleLine {
+  text: string;
+  cls: PriceClass;
+  /** The Prices bullet: checked by the pricing guard, not by the scan. */
+  prices?: true;
+}
+
+/** A catalog service as it may be served. */
+export interface ServiceLine {
+  name: string;
+  description?: string;
+  /** The description states the approved price: left out while pricing is withheld. */
+  descriptionStatesPrice?: true;
 }
 
 export interface BusinessInfo {
@@ -47,11 +105,26 @@ export interface BusinessInfo {
 export interface SiteModel {
   snapshot: Snapshot;
   llms: ParsedLlms;
+  /** The pricing guard, failed also when the services-and-pricing guide states another amount. */
   guard: PricingGuard;
   /** Sentences the price scan treats as approved (the skill's "Say exactly"). */
   approvedSentences: string[];
   business: BusinessInfo | null;
   hoursNote?: string;
+  /** llms.txt instruction bullets with their price class. */
+  instructions: RuleLine[];
+  /** llms.txt brand facts with their price class. */
+  brandFacts: RuleLine[];
+  /** Catalog services: names or descriptions with an unapproved amount are left out. */
+  services: ServiceLine[];
+  /** Every piece of agent-facing text that is not a page, with its price scan. */
+  textScans: TextScan[];
+  /** The text outside the pages that states an amount other than the approved price (withheld on its own). */
+  textFindings: TextFinding[];
+  /** The business phone (JSON-LD telephone) as a regex source matching any formatting, or null. */
+  phonePattern: string | null;
+  /** The business email (JSON-LD email) or any @localhowl.com address, as a regex source. */
+  emailPattern: string;
   skills: Map<string, SkillModel>;
   pages: PageModel[];
   byId: Map<string, PageModel>;
@@ -148,39 +221,192 @@ export function bodyOf(text: string): string {
     .join('\n');
 }
 
-export function buildModel(snapshot: Snapshot): SiteModel {
+// ---------- Contact details ----------
+
+/**
+ * What replaces the business phone and emails once the copy is over 7 days
+ * old, in every result: page text, search snippets, list_pages descriptions,
+ * the guides and the llms.txt bullets. Address and hours are kept.
+ */
+export const CONTACT_PLACEHOLDER = `[phone or email withheld; see ${CONTACT_PAGE_URL}]`;
+
+const PHONE_SEPARATORS = '[\\s().\\-\\u2010-\\u2015\\u2212/]{0,3}';
+/** Any @localhowl.com address. */
+const EMAIL_SOURCE = '[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)*localhowl\\.com\\b';
+
+/** The business email (JSON-LD email, which may be on another domain) or any @localhowl.com address, as a regex source. */
+export function emailPatternFor(email: string | undefined): string {
+  const address = email?.trim().replace(/^mailto:/i, '');
+  if (!address || !address.includes('@')) return EMAIL_SOURCE;
+  return `(?:${address.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${EMAIL_SOURCE})`;
+}
+
+/**
+ * A regex source matching a phone number written with any separators,
+ * parentheses or a leading +1, from its digits ("+1-856-280-9614" matches
+ * "(856) 280-9614", "+1 856 280 9614", "tel:+18562809614", "856.280.9614").
+ */
+export function phonePatternFor(phone: string): string | null {
+  const digits = phoneDigits(phone);
+  if (digits.length < 7) return null;
+  const body = digits.split('').join(PHONE_SEPARATORS);
+  const country = digits.length === 10 ? `(?:(?:\\+\\s?)?1${PHONE_SEPARATORS})?` : '(?:\\+\\s?)?';
+  return `(?<!\\d)${country}\\(?${body}(?!\\d)`;
+}
+
+/** True when the text has the business phone or email (by default: any @localhowl.com address). */
+export function hasContactDetails(text: string, phonePattern: string | null, emailPattern: string = EMAIL_SOURCE): boolean {
+  return new RegExp(emailPattern, 'i').test(text) || (phonePattern !== null && new RegExp(phonePattern).test(text));
+}
+
+/**
+ * Replaces the business phone and email (by default: any @localhowl.com
+ * address) with CONTACT_PLACEHOLDER. A Markdown link to one of them (tel:,
+ * mailto:) is replaced whole. Addresses and hours are left as they are.
+ */
+export function redactContactDetails(text: string, phonePattern: string | null, emailPattern: string = EMAIL_SOURCE): string {
+  let out = text.replace(/\[([^\]\n]*)\]\(([^)\s]*)\)/g, (link, label: string, href: string) =>
+    hasContactDetails(label, phonePattern, emailPattern) || hasContactDetails(href, phonePattern, emailPattern) ? CONTACT_PLACEHOLDER : link,
+  );
+  out = out.replace(new RegExp(emailPattern, 'gi'), CONTACT_PLACEHOLDER);
+  if (phonePattern !== null) out = out.replace(new RegExp(phonePattern, 'g'), CONTACT_PLACEHOLDER);
+  return out;
+}
+
+// ---------- Build ----------
+
+/** Per-term options: prefix search only for terms of 3+ characters, fuzzy only for 5+; 1- and 2-character terms match exactly. */
+const SEARCH_OPTIONS = {
+  boost: { title: 3, description: 2 },
+  prefix: (term: string) => term.length >= 3,
+  fuzzy: (term: string) => (term.length >= 5 ? 0.15 : false),
+  combineWith: 'OR' as const,
+};
+
+/** Runs of single letters joined by "-", ".", "/" or "&" ("E-E-A-T", "Q&A", "A/B", "U.S."): one word. */
+const LETTER_RUN = /(?<![\p{L}\p{M}\p{N}])\p{L}(?:[-./&‐-―]\p{L})+(?![\p{L}\p{M}\p{N}])/gu;
+
+/**
+ * The words of a text, for the search index and for queries alike: runs of
+ * single letters joined ("E-E-A-T" is "EEAT"), then split on anything that
+ * is not a letter or digit.
+ */
+export function searchTokens(text: string): string[] {
+  return text
+    .replace(LETTER_RUN, (run) => run.replace(/[^\p{L}]/gu, ''))
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+export interface BuildOptions {
+  /** The reviewed figures the price scan honours (default REVIEWED_CLIENT_FIGURES). */
+  reviewed?: readonly ReviewedFigure[];
+}
+
+export function buildModel(snapshot: Snapshot, options: BuildOptions = {}): SiteModel {
+  const reviewed = options.reviewed ?? REVIEWED_CLIENT_FIGURES;
   const llms = parseLlmsTxt(snapshot.llmsTxt.text);
-  const guard = evaluatePricingGuard(llms, snapshot.skills);
-  const approvedSentences = guard.ok ? [...guard.statements] : candidateStatements(snapshot.skills);
+  const agreement = evaluatePricingGuard(
+    llms,
+    snapshot.skills,
+    snapshot.pages.find((p) => p.id === PRICING_PAGE_ID),
+  );
+  const approvedSentences = agreement.ok ? [...agreement.statements] : candidateStatements(snapshot.skills);
+
+  // Fail-closed scan of the agent-facing text that is not a page. An unapproved
+  // amount withholds only that bullet, fact, guide or service description.
+  const textScans: TextScan[] = [];
+  const scanned = (id: string, where: string, text: string, prices = false): PriceScan => {
+    const scan = scanText(id, text, approvedSentences, reviewed);
+    textScans.push({ id, where, text, scan, ...(prices ? { prices: true as const } : {}) });
+    return scan;
+  };
+  const ruleLines = (bullets: string[], id: string, label: string): RuleLine[] =>
+    bullets.map((text, i) => {
+      const prices = id === TEXT_ID.bullet && text.startsWith('Prices:');
+      const { cls } = scanned(id, `llms.txt ${label} ${i + 1}${prices ? ' (Prices bullet)' : ''}`, text, prices);
+      return prices ? { text, cls: 'none', prices: true } : { text, cls };
+    });
+  const instructions = ruleLines(llms.instructions, TEXT_ID.bullet, 'instruction');
+  const brandFacts = ruleLines(llms.brandFacts, TEXT_ID.brandFact, 'brand fact');
 
   const skills = new Map<string, SkillModel>();
-  for (const record of snapshot.skills) skills.set(record.name, { record, parsed: parseSkill(record.text) });
+  for (const record of snapshot.skills) {
+    const parsed = parseSkill(record.text);
+    const id = TEXT_ID.skill(record.name);
+    const scan = mergeScans([
+      scanned(id, `skill ${record.name} (body)`, parsed.body),
+      scanned(id, `skill ${record.name} (index description)`, record.indexDescription),
+      scanned(id, `skill ${record.name} (front matter description)`, parsed.description),
+    ]);
+    const problem = record.name === CONSULTATION_SKILL ? consultationProblem(record, approvedSentences) : null;
+    skills.set(record.name, { record, parsed, scan, ...(problem ? { problem } : {}) });
+  }
 
-  const pages: PageModel[] = snapshot.pages.map((p) => ({ ...p, scan: scanPage(p, approvedSentences) }));
+  const business = businessFromCatalog(snapshot.aiCatalog.json);
+  const services: ServiceLine[] = [];
+  for (const s of business?.services ?? []) {
+    // A service whose name carries an amount is left out.
+    if (scanned(TEXT_ID.service, `catalog service "${s.name}" (name)`, s.name).dollarLines.length) continue;
+    const cls = s.description ? scanned(TEXT_ID.service, `catalog service "${s.name}" (description)`, s.description).cls : 'none';
+    services.push({
+      name: s.name,
+      ...(s.description && cls !== 'fees' ? { description: s.description } : {}),
+      ...(cls === 'approved' ? { descriptionStatesPrice: true as const } : {}),
+    });
+  }
+
+  const textFindings: TextFinding[] = textScans
+    .filter((t) => !t.prices && t.scan.cls === 'fees')
+    .map((t) => ({ id: t.id, where: t.where, lines: t.scan.feeLines }));
+  // Only the services-and-pricing guide takes part in the guard (with llms.txt and /pricing).
+  const inPricingGuide = textFindings.filter((f) => f.id === TEXT_ID.skill(PRICING_SKILL));
+  const guard: PricingGuard =
+    agreement.ok && inPricingGuide.length
+      ? { ok: false, detail: `an amount other than the approved price appears in ${inPricingGuide.map((f) => f.where).join(', ')}` }
+      : agreement;
+
+  const pages: PageModel[] = snapshot.pages.map((p) => ({ ...p, scan: scanPage(p, approvedSentences, reviewed) }));
   const byId = new Map(pages.map((p) => [p.id, p]));
 
   const search = new MiniSearch<SearchDoc>({
     fields: ['title', 'description', 'body'],
     storeFields: [],
-    searchOptions: { boost: { title: 3, description: 2 }, prefix: true, fuzzy: 0.15, combineWith: 'OR' },
+    tokenize: searchTokens,
+    searchOptions: SEARCH_OPTIONS,
   });
-  // Pages that state Local Howl fees are indexed by title only, so a search
-  // on a fee never points at the text that states it.
+  // Pages that state other prices are indexed by title only (a neutral title
+  // when it carries an amount), so a search never points at that text.
   search.addAll(
     pages.map((p) => {
       const indexable = p.scan.cls !== 'fees' && p.id !== PRICING_PAGE_ID;
-      return { id: p.id, title: p.title, description: indexable ? (p.description ?? '') : '', body: indexable ? bodyOf(p.text) : '' };
+      return {
+        id: p.id,
+        title: indexable ? p.title : shownTitle(p, true),
+        description: indexable ? (p.description ?? '') : '',
+        body: indexable ? bodyOf(p.text) : '',
+      };
     }),
   );
 
-  const hoursNote = hoursFromContactBullet(llms.instructions);
+  const hours = hoursFromContactBullet(llms.instructions);
+  const hoursNote = hours && !MONEY.test(hours) ? hours : undefined;
+  const contactBullet = llms.instructions.find((b) => b.startsWith('Contact:')) ?? '';
+  const phone = business?.telephone ?? phoneNumbersIn(contactBullet)[0];
   return {
     snapshot,
     llms,
     guard,
     approvedSentences,
-    business: businessFromCatalog(snapshot.aiCatalog.json),
+    business,
     ...(hoursNote ? { hoursNote } : {}),
+    instructions,
+    brandFacts,
+    services,
+    textScans,
+    textFindings,
+    phonePattern: phone ? phonePatternFor(phone) : null,
+    emailPattern: emailPatternFor(business?.email),
     skills,
     pages,
     byId,
@@ -190,12 +416,61 @@ export function buildModel(snapshot: Snapshot): SiteModel {
   };
 }
 
+/**
+ * One warning per unapproved amount in text that is not a page. The snapshot
+ * script prints them and still exits 0: the server withholds that text itself.
+ */
+export function textFindingWarnings(model: SiteModel): string[] {
+  return model.textFindings.flatMap((f) =>
+    f.lines.map((line) => `warning: ${f.where} [${f.id}] has an amount other than the approved price; the server withholds it: ${line.replace(/\s+/g, ' ').trim()}`),
+  );
+}
+
+/**
+ * Every line a REVIEWED_CLIENT_FIGURES entry with this id could match today:
+ * the page's text, title and description lines for a page id, or the lines
+ * of the text that is not a page (TEXT_ID). Empty for an unknown id.
+ */
+export function reviewableLines(model: SiteModel, id: string): string[] {
+  const page = model.byId.get(id);
+  if (page) return [...page.text.split('\n'), page.title, ...(page.description ?? '').split('\n')];
+  return model.textScans.filter((t) => t.id === id).flatMap((t) => t.text.split('\n'));
+}
+
+// ---------- Search ----------
+
+/** Most distinct terms a search query keeps. */
+export const MAX_QUERY_TERMS = 24;
+
+/**
+ * Search terms from a query: lowercase, runs of single letters joined
+ * ("e-e-a-t" is "eeat", "q&a" is "qa"), split on anything that is not a
+ * letter or digit, duplicates dropped, at most 24. 1- and 2-character terms
+ * stay, as exact matches only.
+ */
+export function queryTerms(query: string): string[] {
+  const terms: string[] = [];
+  for (const t of searchTokens(query.toLowerCase())) {
+    if (terms.includes(t)) continue;
+    terms.push(t);
+    if (terms.length === MAX_QUERY_TERMS) break;
+  }
+  return terms;
+}
+
+/** Page ids matching the query, best first; none when no term is left. */
+export function searchPages(model: SiteModel, query: string): string[] {
+  const terms = queryTerms(query);
+  if (!terms.length) return [];
+  return model.search.search(terms.join(' '), SEARCH_OPTIONS).map((h) => String(h.id));
+}
+
 // ---------- Clock-dependent state ----------
 
 export interface Freshness {
   checkedAt: string;
   stale: boolean;
-  /** Older than 7 days: pricing and contact details are withheld. */
+  /** Older than 7 days: pricing, the phone and the email are withheld. */
   expired: boolean;
   ageHours: number;
 }
@@ -231,12 +506,62 @@ export function withheldReason(page: PageModel, pricing: PricingState): 'states_
   return null;
 }
 
+/** The page title to show: a withheld page whose title carries an amount shows its path instead. */
+export function shownTitle(page: PageModel, withheld: boolean): string {
+  return withheld && MONEY.test(page.title) ? page.id : page.title;
+}
+
 /** The llms.txt Prices bullet as the server may repeat it right now. */
 export const WITHHELD_PRICES_BULLET = `Prices: not available from this server right now. See ${PRICING_PAGE_URL}.`;
 
-/** llms.txt instruction bullets, with the Prices bullet replaced while pricing is withheld. */
-export function agentInstructions(model: SiteModel, pricing: PricingState): string[] {
-  return model.llms.instructions.map((b) => (b.startsWith('Prices:') && !pricing.available ? WITHHELD_PRICES_BULLET : b));
+/** Replaces an llms.txt bullet or brand fact that states an amount the server may not repeat. */
+export const WITHHELD_LINE = `Not available from this server right now. See ${LLMS_TXT_URL}.`;
+
+/**
+ * The llms.txt Contact bullet once the copy is more than 7 days old: the
+ * contact page and the hours, without the phone or email.
+ */
+export function contactWithheldBullet(hours: string | undefined): string {
+  return `Contact: ${CONTACT_PAGE_URL}${hours ? `, ${hours}` : ''} (phone and email withheld: this copy of the site is more than 7 days old).`;
+}
+
+export interface AgentRules {
+  instructions: string[];
+  brandFacts: string[];
+}
+
+/**
+ * The llms.txt instruction bullets and brand facts as the server may repeat
+ * them right now: the Prices bullet replaced while pricing is withheld, a
+ * bullet with an unapproved amount always replaced (one with the approved
+ * price while pricing is withheld), and after 7 days the Contact bullet
+ * rebuilt from the contact page and the hours, and the business phone and
+ * email replaced in every other bullet (addresses and hours stay).
+ */
+export function agentRules(model: SiteModel, nowMs: number): AgentRules {
+  const pricing = pricingState(model, nowMs);
+  const expired = freshness(model, nowMs).expired;
+  const serve = (line: RuleLine): string => {
+    let text = line.text;
+    if (line.prices) {
+      if (!pricing.available) text = WITHHELD_PRICES_BULLET;
+    } else if (line.cls === 'fees' || (line.cls === 'approved' && !pricing.available)) {
+      text = WITHHELD_LINE;
+    }
+    if (expired) {
+      text = text.startsWith('Contact:') ? contactWithheldBullet(model.hoursNote) : redactContactDetails(text, model.phonePattern, model.emailPattern);
+    }
+    return text;
+  };
+  return { instructions: model.instructions.map(serve), brandFacts: model.brandFacts.map(serve) };
+}
+
+/** Catalog services as the server may give them right now. */
+export function servedServices(model: SiteModel, pricing: PricingState): { name: string; description?: string }[] {
+  return model.services.map((s) => ({
+    name: s.name,
+    ...(s.description && (pricing.available || !s.descriptionStatesPrice) ? { description: s.description } : {}),
+  }));
 }
 
 export const SECTION_IDS: SectionId[] = ['pages', 'posts', 'case_studies'];

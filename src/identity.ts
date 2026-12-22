@@ -6,7 +6,7 @@
 export const SERVER_NAME = 'com.localhowl/website';
 export const SERVER_TITLE = 'Local Howl website';
 /** Bump only when the tools, prompts or their shapes change. */
-export const SERVER_VERSION = '1.0.0';
+export const SERVER_VERSION = '1.1.0';
 
 /** Card description: at most 100 characters (ext-server-card schema). */
 export const SERVER_DESCRIPTION = 'Read-only facts, pages and dated case studies from www.localhowl.com, a local SEO agency.';
@@ -42,9 +42,15 @@ export const ALLOWED_ORIGINS = ['https://www.localhowl.com', 'https://localhowl.
 /** Largest accepted POST body on /mcp. */
 export const MAX_BODY_BYTES = 64 * 1024;
 
+/**
+ * Largest JSON-RPC batch accepted on /mcp. MCP dropped batching in 2025-06-18;
+ * 2025-03-26 clients may still send small batches.
+ */
+export const MAX_BATCH_MESSAGES = 4;
+
 /** Results are marked stale after this. */
 export const STALE_AFTER_MS = 72 * 60 * 60 * 1000;
-/** After this, pricing and contact details are withheld (links only). */
+/** After this, pricing, the phone and the email are withheld (links only); the address and hours stay. */
 export const WITHHOLD_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const SNAPSHOT_USER_AGENT = 'LocalHowl-MCP-Snapshot/1.0 (+https://mcp.localhowl.com/)';
