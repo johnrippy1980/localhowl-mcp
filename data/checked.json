@@ -1,0 +1,93 @@
+{
+  "checkedAt": "2026-12-22T18:01:31.338Z",
+  "generator": "scripts/snapshot.ts",
+  "origin": "https://www.localhowl.com",
+  "requests": 119,
+  "counts": {
+    "pages": 67,
+    "posts": 13,
+    "case_studies": 27,
+    "total": 107
+  },
+  "skipped": [
+    {
+      "url": "https://www.localhowl.com/author/connor-bostelman",
+      "reason": "in the sitemaps but not listed in llms.txt (no section), not fetched"
+    },
+    {
+      "url": "https://www.localhowl.com/locations.kml",
+      "reason": "in the sitemaps but not listed in llms.txt (no section), not fetched"
+    }
+  ],
+  "guards": {
+    "phone": {
+      "ok": true,
+      "detail": "JSON-LD 8562809614; llms.txt 8562809614; consultation skill 8562809614"
+    },
+    "rules": {
+      "ok": true,
+      "detail": "all present"
+    },
+    "hours": {
+      "ok": true,
+      "detail": "Monday to Friday, 9 AM to 9 PM Central"
+    },
+    "businessNode": {
+      "ok": true,
+      "detail": "Local Howl"
+    },
+    "pricing": {
+      "ok": true,
+      "detail": "llms.txt Prices bullet matches the pricing skill"
+    },
+    "skill:local-howl-case-studies": {
+      "ok": true,
+      "detail": "digest matches the index"
+    },
+    "skill:local-howl-free-consultation": {
+      "ok": true,
+      "detail": "digest matches the index"
+    },
+    "skill:local-howl-services-and-pricing": {
+      "ok": true,
+      "detail": "digest matches the index"
+    },
+    "pageCount": {
+      "ok": true,
+      "detail": "first snapshot: 107 pages"
+    }
+  },
+  "sources": {
+    "llmsTxt": {
+      "url": "https://www.localhowl.com/llms.txt",
+      "lastModified": "2026-12-11T00:05:33.000Z",
+      "etag": "W/\"6b1b3e4d-6f68\""
+    },
+    "aiCatalog": {
+      "url": "https://www.localhowl.com/.well-known/ai-catalog.json"
+    },
+    "skillsIndex": {
+      "url": "https://www.localhowl.com/.well-known/agent-skills/index.json"
+    },
+    "sitemaps": [
+      {
+        "url": "https://www.localhowl.com/sitemap_index.xml"
+      },
+      {
+        "url": "https://www.localhowl.com/post-sitemap.xml"
+      },
+      {
+        "url": "https://www.localhowl.com/page-sitemap.xml"
+      },
+      {
+        "url": "https://www.localhowl.com/case_study-sitemap.xml"
+      },
+      {
+        "url": "https://www.localhowl.com/author-sitemap.xml"
+      },
+      {
+        "url": "https://www.localhowl.com/local-sitemap.xml"
+      }
+    ]
+  }
+}

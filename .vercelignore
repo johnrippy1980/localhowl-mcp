@@ -1,0 +1,10 @@
+.exp/
+test/
+scripts/
+discovery/
+.snapshot-log.json
+data.tmp-*/
+data.old-*/
+coverage/
+*.log
+.DS_Store

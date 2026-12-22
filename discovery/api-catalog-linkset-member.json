@@ -1,0 +1,23 @@
+{
+  "anchor": "https://mcp.localhowl.com/mcp",
+  "service-desc": [
+    {
+      "href": "https://mcp.localhowl.com/mcp/server-card",
+      "type": "application/mcp-server-card+json",
+      "title": "Local Howl website MCP server card"
+    }
+  ],
+  "service-doc": [
+    {
+      "href": "https://mcp.localhowl.com/",
+      "type": "text/html",
+      "title": "About the Local Howl website MCP server"
+    }
+  ],
+  "status": [
+    {
+      "href": "https://mcp.localhowl.com/status.json",
+      "type": "application/json"
+    }
+  ]
+}

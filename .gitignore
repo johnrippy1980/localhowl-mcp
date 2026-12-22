@@ -1,0 +1,10 @@
+node_modules/
+.vercel/
+.env*
+.exp/
+.snapshot-log.json
+data.tmp-*/
+data.old-*/
+coverage/
+*.log
+.DS_Store

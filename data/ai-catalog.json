@@ -1,0 +1,349 @@
+{
+    "specVersion": "1.0",
+    "host": {
+        "displayName": "Local Howl",
+        "documentationUrl": "https://www.localhowl.com/",
+        "logoUrl": "https://www.localhowl.com/wp-content/uploads/lh/brand/local-howl-logo.png"
+    },
+    "entries": [
+        {
+            "identifier": "urn:air:www.localhowl.com:business:local-howl",
+            "displayName": "Local Howl",
+            "type": "application/ld+json",
+            "description": "Local SEO agency in Kirkwood, MO, for small and home-service businesses: Google Business Profile management, Google Maps SEO, reviews, business listings, website and technical SEO, AI search visibility and Google Ads. Every case study is published with a date and its sources.",
+            "data": {
+                "@context": "https://schema.org",
+                "@type": "ProfessionalService",
+                "@id": "https://www.localhowl.com/#organization",
+                "name": "Local Howl",
+                "url": "https://www.localhowl.com/",
+                "legalName": "Local Howl Agency, LLC",
+                "telephone": "+1-856-280-9614",
+                "email": "info@localhowl.com",
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "10465 Manchester Rd Suite 540",
+                    "addressLocality": "Kirkwood",
+                    "addressRegion": "MO",
+                    "postalCode": "63122",
+                    "addressCountry": "US"
+                },
+                "geo": {
+                    "@type": "GeoCoordinates",
+                    "latitude": 38.6010242,
+                    "longitude": -90.4016429
+                },
+                "logo": "https://www.localhowl.com/wp-content/uploads/lh/brand/local-howl-logo.png",
+                "areaServed": [
+                    {
+                        "@type": "Country",
+                        "name": "United States"
+                    }
+                ],
+                "sameAs": [
+                    "https://www.facebook.com/LocalHowl",
+                    "https://www.instagram.com/localhowl/",
+                    "https://www.linkedin.com/company/local-howl/",
+                    "https://www.youtube.com/@LocalHowl"
+                ],
+                "knowsAbout": [
+                    {
+                        "@type": "Thing",
+                        "name": "Local SEO",
+                        "sameAs": "https://en.wikipedia.org/wiki/Local_search_engine_optimisation"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Review management",
+                        "sameAs": "https://en.wikipedia.org/wiki/Reputation_management"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Website SEO",
+                        "sameAs": "https://en.wikipedia.org/wiki/Search_engine_optimization"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Structured data setup",
+                        "sameAs": "https://en.wikipedia.org/wiki/Schema.org"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Authority building",
+                        "sameAs": "https://en.wikipedia.org/wiki/Backlink"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Keyword research",
+                        "sameAs": "https://en.wikipedia.org/wiki/Keyword_research"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Competitor analysis",
+                        "sameAs": "https://en.wikipedia.org/wiki/Competitive_intelligence"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Tracking and reporting",
+                        "sameAs": "https://en.wikipedia.org/wiki/Web_analytics"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "ChatGPT business profile optimization",
+                        "sameAs": "https://en.wikipedia.org/wiki/ChatGPT"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Google Ads management",
+                        "sameAs": "https://en.wikipedia.org/wiki/Pay-per-click"
+                    },
+                    {
+                        "@type": "Thing",
+                        "name": "Franchise PPC",
+                        "sameAs": "https://en.wikipedia.org/wiki/Pay-per-click"
+                    }
+                ],
+                "hasMap": "https://www.google.com/maps?cid=9171390678750910385",
+                "openingHoursSpecification": [
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": "Monday",
+                        "opens": "09:00",
+                        "closes": "21:00"
+                    },
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": "Tuesday",
+                        "opens": "09:00",
+                        "closes": "21:00"
+                    },
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": "Wednesday",
+                        "opens": "09:00",
+                        "closes": "21:00"
+                    },
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": "Thursday",
+                        "opens": "09:00",
+                        "closes": "21:00"
+                    },
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": "Friday",
+                        "opens": "09:00",
+                        "closes": "21:00"
+                    }
+                ],
+                "hasOfferCatalog": {
+                    "@type": "OfferCatalog",
+                    "name": "Services",
+                    "itemListElement": [
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Local SEO",
+                                "description": "Local search visibility for businesses that serve nearby customers",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Google Business Profile optimization",
+                                "description": "Categories, services, posts, photos and profile accuracy",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Review management",
+                                "description": "Review requests, replies, monitoring and flagging of reviews that break Google’s policies",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Website SEO",
+                                "description": "On-page and technical search engine optimization",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Structured data setup",
+                                "description": "Schema.org markup for local businesses",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Authority building",
+                                "description": "Relevant local and industry backlinks",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Keyword research",
+                                "description": "Local search terms by service and market",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Competitor analysis",
+                                "description": "Map, profile, review, citation and link comparisons",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Tracking and reporting",
+                                "description": "Rankings, calls and website analytics",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "ChatGPT business profile optimization",
+                                "description": "Business Hub profile help, claiming where OpenAI allows it, kept consistent with the Google Business Profile, with dated reporting",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Franchise SEO",
+                                "description": "Local SEO for franchise networks and multi-location brands",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Google Ads management",
+                                "description": "Search, Local Services Ads and Performance Max management for local service businesses, with call and conversion tracking",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Franchise PPC",
+                                "description": "Google Ads audits and ongoing campaign management for franchise and multi-location brands",
+                                "provider": {
+                                    "@id": "https://www.localhowl.com/#organization"
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            "tags": [
+                "local-seo",
+                "google-business-profile",
+                "google-maps-seo",
+                "review-management",
+                "business-listings",
+                "technical-seo",
+                "ai-search-visibility",
+                "google-ads",
+                "home-services",
+                "kirkwood-mo"
+            ],
+            "capabilities": [
+                "Google Business Profile optimization",
+                "Review management",
+                "Website SEO",
+                "Structured data setup",
+                "Authority building",
+                "Keyword research",
+                "Competitor analysis",
+                "Tracking and reporting",
+                "ChatGPT business profile optimization",
+                "Franchise SEO",
+                "Google Ads management",
+                "Franchise PPC"
+            ],
+            "representativeQueries": [
+                "local SEO agency in Kirkwood, MO",
+                "local SEO agency near St. Louis",
+                "Google Business Profile management for home service businesses",
+                "Google Maps SEO for plumbers, roofers and HVAC companies",
+                "contact Local Howl"
+            ],
+            "metadata": {
+                "schemaOrgType": "ProfessionalService",
+                "address": "10465 Manchester Rd Suite 540, Kirkwood, MO 63122, US",
+                "telephone": "+1-856-280-9614",
+                "googleBusinessProfile": "https://www.google.com/maps?cid=9171390678750910385"
+            },
+            "version": "1.31.0",
+            "updatedAt": "2026-12-22T17:54:11Z"
+        },
+        {
+            "identifier": "urn:air:www.localhowl.com:content:local-howl-site-guide",
+            "displayName": "Local Howl site guide (llms.txt)",
+            "type": "text/markdown",
+            "url": "https://www.localhowl.com/llms.txt",
+            "description": "Machine-readable guide to the Local Howl website: business facts plus an index of published pages. Every indexable page also has a clean markdown alternate at its URL plus .md, announced with a link rel=\"alternate\" tag.",
+            "tags": [
+                "llms-txt",
+                "site-content"
+            ],
+            "representativeQueries": [
+                "what services does Local Howl offer",
+                "read the Local Howl website in a machine-readable format"
+            ],
+            "version": "1.31.0",
+            "updatedAt": "2026-12-22T17:54:11Z"
+        }
+    ]
+}

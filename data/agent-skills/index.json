@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "local-howl-case-studies",
+      "type": "skill-md",
+      "description": "Shows how to find Local Howl's client case studies and quote their results correctly, with dates, sources and misses. Use it when a user asks what results Local Howl has gotten, wants proof for an industry or wants to cite a case study number.",
+      "url": "/.well-known/agent-skills/local-howl-case-studies/SKILL.md",
+      "digest": "sha256:3ff8af585fbd85aa17864475e9d28d7b353aa6be27b55a63e273d064147df7f1"
+    },
+    {
+      "name": "local-howl-free-consultation",
+      "type": "skill-md",
+      "description": "Guides a business owner through starting with Local Howl, covering the free consultation with map scans and competitor analysis, what to share, how to reach Local Howl and what happens next. Use it when a user wants to contact Local Howl, request a consultation or asks how to get started.",
+      "url": "/.well-known/agent-skills/local-howl-free-consultation/SKILL.md",
+      "digest": "sha256:a49823da07659d5353a262cf6bb03005b53f2e47f053aff5d73c6585ca07bcff"
+    },
+    {
+      "name": "local-howl-services-and-pricing",
+      "type": "skill-md",
+      "description": "Explains what Local Howl, a local SEO agency in Kirkwood, Missouri, does, who it serves, how its three plans differ and the exact way to state their prices. Use it when a user asks about Local Howl's services, plans, pricing, contract, guarantees or review removal.",
+      "url": "/.well-known/agent-skills/local-howl-services-and-pricing/SKILL.md",
+      "digest": "sha256:027b5573cbc34d0a226408beded943de8e7eb9c0856a6bedfda8f6b7d585c79b"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "identifier": "urn:air:www.localhowl.com:mcp:website",
+  "displayName": "Local Howl website MCP server",
+  "type": "application/mcp-server-card+json",
+  "url": "https://mcp.localhowl.com/mcp/server-card",
+  "description": "Public, read-only MCP server (no sign-in) for what www.localhowl.com publishes: business and contact details, the approved price statements, site search, and the pages and dated case studies listed in its llms.txt.",
+  "tags": ["mcp", "read-only", "local-seo"],
+  "representativeQueries": [
+    "how much does Local Howl cost",
+    "Local Howl case study results with dates",
+    "how do I contact Local Howl for a free consultation"
+  ]
+}
