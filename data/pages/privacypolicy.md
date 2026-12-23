@@ -10,7 +10,7 @@ LEGAL
 
 How Local Howl collects, uses, shares, and protects your information.
 
-*Last updated: November 29, 2026*
+*Last updated: December 22, 2026*
 
 This Privacy Policy describes how Local Howl (“we,” “our,” or “us”) collects, uses, shares, and protects the personal information of visitors to our website located at [https://www.localhowl.com](/) (“Site”). By using our Site or services, you agree to the terms and practices described in this Privacy Policy.
 
@@ -61,7 +61,7 @@ We use the Meta Pixel, OpenAI’s advertising measurement tag and Microsoft Adve
 
 ## 7. Visitor and Company Identification
 
-We use our own analytics tag and services from Snitcher, Leadsy and Customers.ai to understand which businesses visit our Site. These tools use information such as IP address, approximate location, pages viewed, and cookie or device identifiers to infer the company or organization behind a visit, and in some cases to match a visit with contact information those services hold. We use this information to understand interest in our services and to follow up with businesses that may need them. See the privacy policies of [Snitcher](https://www.snitcher.com/privacy-policy), Leadsy and [Customers.ai](https://customers.ai/privacy-policy).
+We use our own analytics tag and Snitcher to understand which businesses visit our Site. These tools use information such as IP address, approximate location, pages viewed, and cookie or device identifiers to infer the company or organization behind a visit. We also look up a visit’s IP address with ipregistry and ipinfo, which tell us the network, company and approximate location linked to that address. When Snitcher identifies a business, or a visitor gives us a business email address, for example in one of our forms, we may use Apollo to find business contact details for people at that company. We use this information to understand interest in our services and to follow up with businesses that may need them. If your browser sends a Global Privacy Control signal, or you opt out with “Do not sell or share my personal information” in our cookie banner, our analytics tag and Snitcher are not loaded. See the privacy policies of [Snitcher](https://www.snitcher.com/privacy-policy), [ipregistry](https://ipregistry.co/privacy), [ipinfo](https://ipinfo.io/privacy-policy) and [Apollo](https://www.apollo.io/privacy-policy).
 
 We also use Known Agents to see which AI agents and crawlers visit our Site. A Cloudflare Worker on localhowl.com and www.localhowl.com passes requests through to our Site and sends Known Agents the page address and query string, the request method, the response status, the IP address, the browser user agent, the referring page, and the site address requested. This applies to visits by people as well as by agents and crawlers. See the [Known Agents Privacy Policy](https://knownagents.com/privacy-policy).
 
@@ -90,7 +90,7 @@ We do not sell your personal data to third parties. Some state privacy laws call
 
 ## 10. Data Retention
 
-We retain your data only as long as needed for the purposes outlined in this policy, to comply with legal obligations, or to resolve disputes.
+We retain your data only as long as needed for the purposes outlined in this policy, to comply with legal obligations, or to resolve disputes. What our analytics tag records about visits to our Site is deleted on a fixed schedule. Each page view and other event it records, such as a form submission or a tap on our phone number or email address, is deleted 13 months after it was made. A visitor’s record is deleted 13 months after that visitor’s last visit, together with the name, email address and phone number a form gave us, the company details we looked up and the business contacts we found. The IP address lookups we keep are deleted 13 months after we last saw that address. This does not apply to the details you send us through a form, which we keep, along with the copies described in section 5, until we delete them.
 
 ## 11. Data Security
 

@@ -326,7 +326,7 @@
                 "googleBusinessProfile": "https://www.google.com/maps?cid=9171390678750910385"
             },
             "version": "1.31.0",
-            "updatedAt": "2026-12-22T17:54:11Z"
+            "updatedAt": "2026-12-23T08:06:51Z"
         },
         {
             "identifier": "urn:air:www.localhowl.com:content:local-howl-site-guide",
@@ -343,7 +343,24 @@
                 "read the Local Howl website in a machine-readable format"
             ],
             "version": "1.31.0",
-            "updatedAt": "2026-12-22T17:54:11Z"
+            "updatedAt": "2026-12-23T08:06:51Z"
+        },
+        {
+            "identifier": "urn:air:www.localhowl.com:mcp:website",
+            "displayName": "Local Howl website MCP server",
+            "type": "application/mcp-server-card+json",
+            "url": "https://mcp.localhowl.com/mcp/server-card",
+            "description": "Public, read-only MCP server (no sign-in) for what www.localhowl.com publishes: business and contact details, the approved price statements, site search, and the pages and dated case studies listed in its llms.txt.",
+            "tags": [
+                "mcp",
+                "read-only",
+                "local-seo"
+            ],
+            "representativeQueries": [
+                "how much does Local Howl cost",
+                "Local Howl case study results with dates",
+                "how do I contact Local Howl for a free consultation"
+            ]
         }
     ]
 }

@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T18:01:31.338Z",
+  "checkedAt": "2026-12-23T08:11:34.909Z",
   "generator": "scripts/snapshot.ts",
   "origin": "https://www.localhowl.com",
   "requests": 119,
@@ -38,7 +38,7 @@
     },
     "pricing": {
       "ok": true,
-      "detail": "llms.txt Prices bullet matches the pricing skill"
+      "detail": "llms.txt Prices bullet matches the pricing skill and the /pricing page"
     },
     "skill:local-howl-case-studies": {
       "ok": true,
@@ -54,7 +54,15 @@
     },
     "pageCount": {
       "ok": true,
-      "detail": "first snapshot: 107 pages"
+      "detail": "107 -> 107 pages (0.0%, limit 10%)"
+    },
+    "pagesChanged": {
+      "ok": true,
+      "detail": "1 of 107 pages added, removed or changed (0.9%, limit 30%)"
+    },
+    "removals": {
+      "ok": true,
+      "detail": "every page of the last copy is in the new one"
     }
   },
   "sources": {
