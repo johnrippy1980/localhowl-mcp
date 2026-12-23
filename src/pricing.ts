@@ -1345,6 +1345,17 @@ export function onlyApprovedAmounts(line: string, statements: readonly string[])
   return amounts.length > 0 && amounts.every((a) => isApprovedAmount(a, approvedValue));
 }
 
+/**
+ * True when `line` has a table cell that starts with a number and has no
+ * currency amount ("| GBP Lite | $1,200 | 50 |"): in a price table the scan
+ * reads that number as an amount, so a row whose only currency amount is the
+ * approved price can be a fee line because of it. Used for the wording of
+ * warnings only.
+ */
+export function hasBareTableNumber(line: string): boolean {
+  return line.includes('|') && tableCells(line).some((cell) => NUMERIC_CELL.test(cell) && !MONEY.test(cell));
+}
+
 function classOf(scan: Omit<PriceScan, 'cls'>): PriceClass {
   return scan.feeLines.length ? 'fees' : scan.approvedLines.length ? 'approved' : 'none';
 }

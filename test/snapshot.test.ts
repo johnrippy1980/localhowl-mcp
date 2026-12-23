@@ -160,6 +160,19 @@ describe('a page the last copy served that the new copy withholds (round-4 revie
     expect(pages).toEqual([{ id: plain.id, reason: 'the price scan reads a line as a price', lines: [`states the approved price where the price scan cannot tell it is for GBP Lite alone: ${line}`] }]);
   });
 
+  it('a price-table row whose only currency amount is the approved price, with a bare add-on number: the line names the row (round-8 review R8B2-3)', () => {
+    const amount = approvedAmounts(base.approvedSentences)[0];
+    for (const [header, row] of [
+      ['| Plan | Monthly price | Post sharing, per platform |', `| GBP Lite | ${amount} | 50 |`],
+      ['| Plan | Price | Link removal |', `| GBP Lite | ${amount} a month | 300 one time |`],
+    ]) {
+      const pages = newlyWithheld(base, plant(`${header}\n${row}`));
+      expect(pages, row).toEqual([
+        { id: plain.id, reason: 'the price scan reads a line as a price', lines: [`is a table row with the approved price and another number, and the price scan does not clear the row: ${row}`] },
+      ]);
+    }
+  });
+
   it('a failed pricing guard: every page that restates the approved price, with the guard as the reason', () => {
     const amount = approvedAmounts(base.approvedSentences)[0];
     const failed = model(

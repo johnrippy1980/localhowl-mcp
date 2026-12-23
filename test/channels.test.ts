@@ -96,6 +96,26 @@ function expectWarning(m: SiteModel, planted: TextFinding) {
 
 /** The warning wording for a fee line whose only amount is the approved price (round-4 review R4-MCP-1: it does not have another amount). */
 const NOT_LITE_ALONE = 'states the approved price where the price scan cannot tell it is for GBP Lite alone';
+/** The wording for a table row whose only currency amount is the approved price and that has another number (round-8 review R8B2-3). */
+const TABLE_ROW_REASON = 'is a table row with the approved price and another number, and the price scan does not clear the row';
+
+describe('feeLineReason: which wording each kind of fee line gets', () => {
+  const statements = model().approvedSentences;
+  const amount = approvedAmounts(statements)[0];
+  it('a table row whose only currency amount is the approved price, with another number, names the row (R8B2-3)', () => {
+    for (const row of [`| GBP Lite | ${amount} | 50 |`, `| GBP Lite | ${amount} a month | 300 one time |`, `| GBP Lite | ${amount} | 12-month agreement |`, `GBP Lite | ${amount} | 99`]) {
+      expect(feeLineReason(row, statements), row).toBe(TABLE_ROW_REASON);
+    }
+  });
+  it('the other two wordings are unchanged', () => {
+    for (const line of ['| Post sharing | $50 |', '| Post sharing | 50 |', `| GBP Lite | ${amount} | $50 |`, 'Harmful link removal is a $300 one-time fee.']) {
+      expect(feeLineReason(line, statements), line).toBe('has an amount other than the approved price');
+    }
+    for (const line of [`| GBP Lite and GBP Pro | ${amount} a month |`, `GBP Lite and GBP Pro are ${amount} a month.`, `Plans | ${amount} a month for both`]) {
+      expect(feeLineReason(line, statements), line).toBe(NOT_LITE_ALONE);
+    }
+  });
+});
 
 const skillOf = (s: Snapshot, name: string) => s.skills.find((k) => k.name === name)!;
 const unavailable = (s: Snapshot, name: string) => `This guide is not available from this server right now. Read it at ${skillOf(s, name).url}.`;

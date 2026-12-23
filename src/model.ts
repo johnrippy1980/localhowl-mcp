@@ -15,6 +15,7 @@ import {
   consultationProblem,
   CONSULTATION_SKILL,
   evaluatePricingGuard,
+  hasBareTableNumber,
   mergeScans,
   MONEY,
   onlyApprovedAmounts,
@@ -68,7 +69,8 @@ export interface TextScan {
 /**
  * Agent-facing text outside the pages that the price scan withholds on its
  * own: it has an amount other than the approved price, or states the approved
- * price where the scan cannot tell it is for GBP Lite alone. Never by itself a
+ * price where the scan cannot tell it is for GBP Lite alone (see
+ * feeLineReason). Never by itself a
  * reason to fail the pricing guard (which reads the services-and-pricing guide
  * with 1.1.0's own scan and the reviewed dollar amounts).
  */
@@ -423,15 +425,21 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions = {}): Site
 }
 
 /**
- * Why the price scan withholds a fee line, for people: it has an amount other
- * than the approved price, or its only amount is the approved price, stated
- * where the scan cannot tell it is for GBP Lite alone (another plan, several
- * plans or same-price wording next to it).
+ * Why the price scan withholds a fee line, for people:
+ * - it has an amount other than the approved price;
+ * - or its only currency amount is the approved price and it is a table row
+ *   with another number ("| GBP Lite | $1,200 | 50 |"): in a price table the
+ *   scan reads that number as an amount, so the wording names the row, not
+ *   one cause (the number, or the price's column);
+ * - or its only amount is the approved price, stated where the scan cannot
+ *   tell it is for GBP Lite alone (another plan, several plans or same-price
+ *   wording next to it).
  */
 export function feeLineReason(line: string, approvedSentences: readonly string[]): string {
-  return onlyApprovedAmounts(line, approvedSentences)
-    ? 'states the approved price where the price scan cannot tell it is for GBP Lite alone'
-    : 'has an amount other than the approved price';
+  if (!onlyApprovedAmounts(line, approvedSentences)) return 'has an amount other than the approved price';
+  return hasBareTableNumber(line)
+    ? 'is a table row with the approved price and another number, and the price scan does not clear the row'
+    : 'states the approved price where the price scan cannot tell it is for GBP Lite alone';
 }
 
 /**
