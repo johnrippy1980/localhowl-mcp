@@ -6,7 +6,7 @@
 export const SERVER_NAME = 'com.localhowl/website';
 export const SERVER_TITLE = 'Local Howl website';
 /** Bump only when the tools, prompts or their shapes change. */
-export const SERVER_VERSION = '1.1.0';
+export const SERVER_VERSION = '1.2.0';
 
 /** Card description: at most 100 characters (ext-server-card schema). */
 export const SERVER_DESCRIPTION = 'Read-only facts, pages and dated case studies from www.localhowl.com, a local SEO agency.';

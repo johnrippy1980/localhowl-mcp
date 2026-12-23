@@ -17,6 +17,7 @@ import {
   evaluatePricingGuard,
   mergeScans,
   MONEY,
+  onlyApprovedAmounts,
   PRICING_PAGE_ID,
   PRICING_SKILL,
   REVIEWED_CLIENT_FIGURES,
@@ -64,11 +65,17 @@ export interface TextScan {
   prices?: true;
 }
 
-/** Agent-facing text outside the pages with an amount other than the approved price: withheld on its own. */
+/**
+ * Agent-facing text outside the pages that the price scan withholds on its
+ * own: it has an amount other than the approved price, or states the approved
+ * price where the scan cannot tell it is for GBP Lite alone. Never by itself a
+ * reason to fail the pricing guard (which reads the services-and-pricing guide
+ * with 1.1.0's own scan and the reviewed dollar amounts).
+ */
 export interface TextFinding {
   id: string;
   where: string;
-  /** The lines with the unapproved amount. */
+  /** The fee lines (see PriceScan.feeLines). */
   lines: string[];
 }
 
@@ -105,7 +112,7 @@ export interface BusinessInfo {
 export interface SiteModel {
   snapshot: Snapshot;
   llms: ParsedLlms;
-  /** The pricing guard, failed also when the services-and-pricing guide states another amount. */
+  /** The pricing guard: 1.1.0's guard, its services-and-pricing guide check and the reviewed dollar amounts (see evaluatePricingGuard). */
   guard: PricingGuard;
   /** Sentences the price scan treats as approved (the skill's "Say exactly"). */
   approvedSentences: string[];
@@ -115,11 +122,11 @@ export interface SiteModel {
   instructions: RuleLine[];
   /** llms.txt brand facts with their price class. */
   brandFacts: RuleLine[];
-  /** Catalog services: names or descriptions with an unapproved amount are left out. */
+  /** Catalog services: a name with an amount leaves the service out, a description with a fee line is dropped. */
   services: ServiceLine[];
   /** Every piece of agent-facing text that is not a page, with its price scan. */
   textScans: TextScan[];
-  /** The text outside the pages that states an amount other than the approved price (withheld on its own). */
+  /** The text outside the pages with fee lines (withheld on its own; the Prices bullet is left to the guard). */
   textFindings: TextFinding[];
   /** The business phone (JSON-LD telephone) as a regex source matching any formatting, or null. */
   phonePattern: string | null;
@@ -225,8 +232,10 @@ export function bodyOf(text: string): string {
 
 /**
  * What replaces the business phone and emails once the copy is over 7 days
- * old, in every result: page text, search snippets, list_pages descriptions,
- * the guides and the llms.txt bullets. Address and hours are kept.
+ * old, in every result: page text and titles, search snippets, list_pages
+ * descriptions, the guides and their prompt titles and descriptions, the
+ * catalog services, the llms.txt bullets and brand facts, and the hours text
+ * of the Contact bullet wherever it is served. Address and hours are kept.
  */
 export const CONTACT_PLACEHOLDER = `[phone or email withheld; see ${CONTACT_PAGE_URL}]`;
 
@@ -306,15 +315,18 @@ export interface BuildOptions {
 export function buildModel(snapshot: Snapshot, options: BuildOptions = {}): SiteModel {
   const reviewed = options.reviewed ?? REVIEWED_CLIENT_FIGURES;
   const llms = parseLlmsTxt(snapshot.llmsTxt.text);
-  const agreement = evaluatePricingGuard(
+  // 1.1.0's guard plus the reviewed dollar amounts: the price scan below never fails it.
+  const guard = evaluatePricingGuard(
     llms,
     snapshot.skills,
     snapshot.pages.find((p) => p.id === PRICING_PAGE_ID),
+    reviewed,
   );
-  const approvedSentences = agreement.ok ? [...agreement.statements] : candidateStatements(snapshot.skills);
+  const approvedSentences = guard.ok ? [...guard.statements] : candidateStatements(snapshot.skills);
 
-  // Fail-closed scan of the agent-facing text that is not a page. An unapproved
-  // amount withholds only that bullet, fact, guide or service description.
+  // Fail-closed scan of the agent-facing text that is not a page. A fee line
+  // withholds only that bullet, fact, guide (the services-and-pricing guide
+  // included: its prompt becomes a link) or service description.
   const textScans: TextScan[] = [];
   const scanned = (id: string, where: string, text: string, prices = false): PriceScan => {
     const scan = scanText(id, text, approvedSentences, reviewed);
@@ -359,12 +371,6 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions = {}): Site
   const textFindings: TextFinding[] = textScans
     .filter((t) => !t.prices && t.scan.cls === 'fees')
     .map((t) => ({ id: t.id, where: t.where, lines: t.scan.feeLines }));
-  // Only the services-and-pricing guide takes part in the guard (with llms.txt and /pricing).
-  const inPricingGuide = textFindings.filter((f) => f.id === TEXT_ID.skill(PRICING_SKILL));
-  const guard: PricingGuard =
-    agreement.ok && inPricingGuide.length
-      ? { ok: false, detail: `an amount other than the approved price appears in ${inPricingGuide.map((f) => f.where).join(', ')}` }
-      : agreement;
 
   const pages: PageModel[] = snapshot.pages.map((p) => ({ ...p, scan: scanPage(p, approvedSentences, reviewed) }));
   const byId = new Map(pages.map((p) => [p.id, p]));
@@ -417,13 +423,46 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions = {}): Site
 }
 
 /**
- * One warning per unapproved amount in text that is not a page. The snapshot
- * script prints them and still exits 0: the server withholds that text itself.
+ * Why the price scan withholds a fee line, for people: it has an amount other
+ * than the approved price, or its only amount is the approved price, stated
+ * where the scan cannot tell it is for GBP Lite alone (another plan, several
+ * plans or same-price wording next to it).
+ */
+export function feeLineReason(line: string, approvedSentences: readonly string[]): string {
+  return onlyApprovedAmounts(line, approvedSentences)
+    ? 'states the approved price where the price scan cannot tell it is for GBP Lite alone'
+    : 'has an amount other than the approved price';
+}
+
+/**
+ * One warning per fee line in text that is not a page. The snapshot script
+ * prints them and, when the pricing guard passes, still exits 0: the server
+ * withholds that text itself. (The guard does not read these lines; it reads
+ * the services-and-pricing guide with 1.1.0's scan and its own check.)
  */
 export function textFindingWarnings(model: SiteModel): string[] {
   return model.textFindings.flatMap((f) =>
-    f.lines.map((line) => `warning: ${f.where} [${f.id}] has an amount other than the approved price; the server withholds it: ${line.replace(/\s+/g, ' ').trim()}`),
+    f.lines.map((line) => `warning: ${f.where} [${f.id}] ${feeLineReason(line, model.approvedSentences)}; the server withholds it: ${line.replace(/\s+/g, ' ').trim()}`),
   );
+}
+
+/**
+ * One warning per guide the server withholds for a reason other than an
+ * amount: a guide that does not match its index digest, and the consultation
+ * guide quoting price sentences other than the approved ones. The snapshot
+ * script prints them and still exits 0: the server withholds that guide (and,
+ * for the consultation guide, its get_contact_options bullets) itself.
+ */
+export function guideWarnings(model: SiteModel): string[] {
+  const out: string[] = [];
+  for (const [name, skill] of model.skills) {
+    const id = TEXT_ID.skill(name);
+    if (!skill.record.verified) {
+      out.push(`warning: skill ${name} [${id}] does not match its index digest (${skill.record.digest}, index ${skill.record.expectedDigest}); the server withholds the guide`);
+    }
+    if (skill.problem) out.push(`warning: ${skill.problem} [${id}]; the server withholds the guide`);
+  }
+  return out;
 }
 
 /**
@@ -519,10 +558,21 @@ export const WITHHELD_LINE = `Not available from this server right now. See ${LL
 
 /**
  * The llms.txt Contact bullet once the copy is more than 7 days old: the
- * contact page and the hours, without the phone or email.
+ * contact page and the hours (as servedHours gives them), without the phone or
+ * email.
  */
 export function contactWithheldBullet(hours: string | undefined): string {
   return `Contact: ${CONTACT_PAGE_URL}${hours ? `, ${hours}` : ''} (phone and email withheld: this copy of the site is more than 7 days old).`;
+}
+
+/**
+ * The opening hours from the llms.txt Contact bullet (hoursFromContactBullet:
+ * only the hours, found anywhere in it) as the server may give them right
+ * now: once the copy is more than 7 days old (`expired`), with the business
+ * phone and email replaced in case the hours text carries one.
+ */
+export function servedHours(model: SiteModel, expired: boolean): string | undefined {
+  return model.hoursNote && expired ? redactContactDetails(model.hoursNote, model.phonePattern, model.emailPattern) : model.hoursNote;
 }
 
 export interface AgentRules {
@@ -533,10 +583,11 @@ export interface AgentRules {
 /**
  * The llms.txt instruction bullets and brand facts as the server may repeat
  * them right now: the Prices bullet replaced while pricing is withheld, a
- * bullet with an unapproved amount always replaced (one with the approved
- * price while pricing is withheld), and after 7 days the Contact bullet
- * rebuilt from the contact page and the hours, and the business phone and
- * email replaced in every other bullet (addresses and hours stay).
+ * bullet with a fee line always replaced (one with the approved price while
+ * pricing is withheld), and after 7 days the Contact bullet rebuilt from the
+ * contact page and the hours (as servedHours gives them), and the business
+ * phone and email replaced in every other bullet and brand fact (addresses
+ * and hours stay).
  */
 export function agentRules(model: SiteModel, nowMs: number): AgentRules {
   const pricing = pricingState(model, nowMs);
@@ -549,18 +600,24 @@ export function agentRules(model: SiteModel, nowMs: number): AgentRules {
       text = WITHHELD_LINE;
     }
     if (expired) {
-      text = text.startsWith('Contact:') ? contactWithheldBullet(model.hoursNote) : redactContactDetails(text, model.phonePattern, model.emailPattern);
+      text = text.startsWith('Contact:') ? contactWithheldBullet(servedHours(model, true)) : redactContactDetails(text, model.phonePattern, model.emailPattern);
     }
     return text;
   };
   return { instructions: model.instructions.map(serve), brandFacts: model.brandFacts.map(serve) };
 }
 
-/** Catalog services as the server may give them right now. */
-export function servedServices(model: SiteModel, pricing: PricingState): { name: string; description?: string }[] {
+/**
+ * Catalog services as the server may give them right now: a description that
+ * states the approved price only while pricing is available, and once the
+ * copy is more than 7 days old (`expired`) the business phone and email
+ * replaced in names and descriptions.
+ */
+export function servedServices(model: SiteModel, pricing: PricingState, expired = false): { name: string; description?: string }[] {
+  const shown = (text: string) => (expired ? redactContactDetails(text, model.phonePattern, model.emailPattern) : text);
   return model.services.map((s) => ({
-    name: s.name,
-    ...(s.description && (pricing.available || !s.descriptionStatesPrice) ? { description: s.description } : {}),
+    name: shown(s.name),
+    ...(s.description && (pricing.available || !s.descriptionStatesPrice) ? { description: shown(s.description) } : {}),
   }));
 }
 

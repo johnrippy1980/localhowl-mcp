@@ -75,6 +75,11 @@ describe('automatic snapshot refresh', () => {
     expect(workflow).not.toMatch(/\t|\r/);
   });
 
+  it('allows 30 minutes, enough for the largest request budget (600 requests, 2 s apart) (round-4 review R4-MCP-6)', () => {
+    expect(workflow).toContain('    timeout-minutes: 30\n');
+    expect(workflow.match(/timeout-minutes:/g)).toHaveLength(1);
+  });
+
   it('copies the site, then checks it, and commits only data/ when every step passed', () => {
     const steps = ['run: npm ci', 'run: npm run snapshot', 'run: npm run price-report', 'run: npm run typecheck', 'run: npm run test:refresh', 'git add data'];
     const at = steps.map((s) => workflow.indexOf(s));
@@ -82,5 +87,26 @@ describe('automatic snapshot refresh', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(workflow).toContain('if [ -n "$(git status --porcelain data)" ]; then');
     expect(workflow).not.toContain('continue-on-error');
+  });
+
+  it('a manual run can accept removed pages: accept_removals is a boolean input that defaults to false (round-2 review MCP2-5)', () => {
+    expect(workflow).toContain('  workflow_dispatch:\n    inputs:\n      accept_removals:\n');
+    const input = workflow.slice(workflow.indexOf('      accept_removals:'), workflow.indexOf('\npermissions:'));
+    expect(input).toContain('        type: boolean\n');
+    expect(input).toContain('        default: false');
+  });
+
+  it('passes --accept-removals only on a manual run with accept_removals: a scheduled run never accepts removals', () => {
+    expect(workflow).toContain("        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.accept_removals) }}\n        run: npm run snapshot\n");
+    expect(workflow).toContain("        if: ${{ github.event_name == 'workflow_dispatch' && inputs.accept_removals }}\n        run: npm run snapshot -- --accept-removals\n");
+    expect(workflow.split('\n').filter((l) => l.includes('run: npm run snapshot'))).toEqual(['        run: npm run snapshot', '        run: npm run snapshot -- --accept-removals']);
+  });
+
+  it('the README documents the snapshot exit codes, accept_removals and the known limits', () => {
+    const readme = read('../README.md');
+    for (const code of ['- 0: ', '- 1: ', '- 2: ', '- 3: ', '- 4: ']) expect(readme, code).toContain(code);
+    expect(readme).toContain('--accept-removals');
+    expect(readme).toContain('accept_removals');
+    expect(readme).toContain('## Known limits');
   });
 });

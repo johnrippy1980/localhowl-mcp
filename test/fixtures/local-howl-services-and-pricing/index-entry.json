@@ -1,0 +1,7 @@
+{
+  "name": "local-howl-services-and-pricing",
+  "url": "/.well-known/agent-skills/local-howl-services-and-pricing/SKILL.md",
+  "description": "Explains what Local Howl, a local SEO agency in Kirkwood, Missouri, does, who it serves, how its three plans differ and the exact way to state their prices. Use it when a user asks about Local Howl's services, plans, pricing, contract, guarantees or review removal.",
+  "digest": "sha256:027b5573cbc34d0a226408beded943de8e7eb9c0856a6bedfda8f6b7d585c79b",
+  "indexUrl": "https://www.localhowl.com/.well-known/agent-skills/index.json"
+}

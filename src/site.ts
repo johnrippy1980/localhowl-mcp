@@ -93,12 +93,49 @@ export function parseLlmsTxt(text: string): ParsedLlms {
   return result;
 }
 
-/** The "Monday to Friday, 9 AM to 9 PM Central" part of the llms.txt Contact bullet. */
+// ---------- Opening hours in the Contact bullet ----------
+
+/** A day: "Monday", "Mon", "Mon.", "Tues", "Thurs". */
+const DAY = String.raw`(?:Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:r(?:s(?:day)?)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\b\.?`;
+/** What joins the ends of a range: a hyphen or dash, "to", "through", "thru", "until". */
+const RANGE = String.raw`\s*(?:-|–|—|‐|−|to\b|through\b|thru\b|until\b|till\b)\s*`;
+/** Days: a day or a range of days ("Monday to Friday", "Mon-Fri", "Mon–Sat"), a list ("Mon, Wed & Fri"), "weekdays", "M-F", "daily", "7 days a week". */
+const DAYS = String.raw`(?:${DAY}(?:${RANGE}${DAY})?(?:\s*(?:,|&|and\b)\s*${DAY}(?:${RANGE}${DAY})?)*|week\s?days\b|weekends\b|M\s?-\s?F\b|every\s+day\b|daily\b|(?:7|seven)\s+days\s+a\s+week\b)`;
+/** A time: "9", "9 AM", "9am", "9:30 a.m.", "17:00", "noon", "midnight". */
+const TIME = String.raw`(?:(?<![\d:])\d{1,2}(?::\d{2})?(?!\d)(?:\s*[ap]\.?\s?m\.?(?![a-z]))?|noon\b|midnight\b)`;
+/** A range of times: "9 AM to 9 PM", "9am-9pm", "9 to 9", "8:00–17:00". */
+const TIMES = `${TIME}${RANGE}${TIME}`;
+/** A time zone: "Central", "Central Time", "CT", "CST", "Eastern", "ET", "local time". */
+const ZONE = String.raw`(?:\s*,?\s*(?:(?:Central|Eastern|Mountain|Pacific)(?:\s+(?:Standard\s+|Daylight\s+)?Time)?\b|\(?(?:CT|CST|CDT|ET|EST|EDT|MT|MST|MDT|PT|PST|PDT)\b\)?|local\s+time\b))?`;
+/** Days and times in either order: "Monday to Friday, 9 AM to 9 PM", "Mon-Fri 9am-9pm", "9 AM to 9 PM, Monday to Friday". */
+const DAY_TIMES = String.raw`(?:${DAYS}[\s,:]*(?:from\s+)?${TIMES}|${TIMES}${ZONE}[\s,]*(?:on\s+|every\s+)?${DAYS})`;
+/**
+ * Opening hours as the llms.txt Contact bullet may write them: days and
+ * times, more of them after a comma, semicolon or "and" ("Mon-Fri 9-5,
+ * Sat 10-2"), a time zone, and a note in parentheses right after it ("(closed
+ * on federal holidays)"); or "24/7".
+ */
+const HOURS = new RegExp(
+  String.raw`${DAY_TIMES}(?:\s*(?:[,;]|and\b)\s*${DAY_TIMES})*${ZONE}(?:\s*\([^()]*\))?|\b24\s*/\s*7\b|\b24\s+hours\s+a\s+day(?:,\s*(?:7|seven)\s+days\s+a\s+week)?\b`,
+  'i',
+);
+
+/**
+ * The opening hours in the llms.txt Contact bullet, found anywhere in it:
+ * "Monday to Friday, 9 AM to 9 PM Central", "Mon-Fri 9am-9pm CT", "weekdays
+ * 9 to 9 Central", "Hours: Monday through Friday from 9 a.m. to 9 p.m. CT".
+ * Only the hours text is returned, so a phone, email or link before or after
+ * it is never part of it. Undefined when the bullet is missing or no hours
+ * are found (the snapshot then warns, and the server leaves the hours out).
+ */
 export function hoursFromContactBullet(instructions: string[]): string | undefined {
   const bullet = instructions.find((b) => b.startsWith('Contact:'));
   if (!bullet) return undefined;
-  const m = /\b(?:\+?1[-\s.]?)?\(?\d{3}\)?[-\s.]?\d{3}[-\s.]?\d{4},\s*(.+?)\.?$/.exec(bullet);
-  return m ? m[1].trim() : undefined;
+  const m = HOURS.exec(bullet);
+  if (!m) return undefined;
+  // The sentence's own period is not part of the hours (the period of "p.m." is).
+  const hours = m[0].trim().replace(/[\s,;]+$/, '');
+  return /[ap]\.\s?m\.$/i.test(hours) ? hours : hours.replace(/\.$/, '');
 }
 
 /** Digits of a phone number with a leading US country code removed. */

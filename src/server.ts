@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 
-import { SERVED_PROTOCOL_VERSIONS, SERVER_NAME, SERVER_TITLE, SERVER_VERSION } from './identity.js';
+import { SERVED_PROTOCOL_VERSIONS, SERVER_NAME, SERVER_TITLE, SERVER_VERSION, SITE_ORIGIN } from './identity.js';
 import { nearestIds, normalizeId } from './ids.js';
 import {
   agentRules,
@@ -21,6 +21,7 @@ import {
   PRICING_SKILL,
   redactContactDetails,
   searchPages,
+  servedHours,
   servedServices,
   shownTitle,
   SOURCE,
@@ -44,6 +45,11 @@ export const PRICING_WITHHELD_NOTE = 'Pricing is not available from this server 
 export const CONTACT_NOTE = "This server can't send messages or fill in forms. Get the user's OK before contacting Local Howl or sharing personal details.";
 export const CONTACT_WITHHELD_NOTE =
   'Phone and email are not available from this server right now: this copy of the site is more than 7 days old. Use the contact page. The address and hours are from the same copy.';
+
+/** The last message of every prompts/get result once the copy is more than 72 hours old. */
+export function stalePromptNote(checkedAt: string): string {
+  return `Note: this copy of www.localhowl.com was checked at ${checkedAt} and may be out of date. Check ${SITE_ORIGIN} before relying on it.`;
+}
 
 // ---------- shared output fields ----------
 
@@ -91,6 +97,11 @@ function pageRules(instructions: string[], page: PageModel): string[] {
 /** Text the server may give right now: after 7 days, the business phone and email are redacted (addresses and hours stay). */
 function shownText(model: SiteModel, text: string, expired: boolean): string {
   return expired ? redactContactDetails(text, model.phonePattern, model.emailPattern) : text;
+}
+
+/** A page title as the server may give it right now: the path for a withheld page whose title carries an amount, and after 7 days without the phone or email. */
+function titleOf(model: SiteModel, page: PageModel, withheld: boolean, expired: boolean): string {
+  return shownText(model, shownTitle(page, withheld), expired);
 }
 
 function snippetFor(model: SiteModel, page: PageModel, pricing: PricingState, expired: boolean): string {
@@ -185,9 +196,10 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const b = model.business;
       const m = metaFor(model, t, model.snapshot.aiCatalog.meta.url, model.snapshot.aiCatalog.meta.lastModified);
       if (!b) return result({ available: false, ...m });
-      const services = servedServices(model, pricingState(model, t));
-      // Older than 7 days: no phone or email (the contact page instead); the address and hours stay.
+      // Older than 7 days: no phone or email (the contact page instead, and redacted in the services and the hours text); the address and hours stay.
       const expired = freshness(model, t).expired;
+      const services = servedServices(model, pricingState(model, t), expired);
+      const hoursNote = servedHours(model, expired);
       return result({
         available: true,
         ...(expired ? { reason: 'snapshot_older_than_7_days' as const, contactPage: SOURCE.contactPage, note: CONTACT_WITHHELD_NOTE } : {}),
@@ -198,7 +210,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
         ...(b.email && !expired ? { email: b.email } : {}),
         ...(b.address ? { address: b.address } : {}),
         openingHours: b.openingHours,
-        ...(model.hoursNote ? { hoursNote: model.hoursNote } : {}),
+        ...(hoursNote ? { hoursNote } : {}),
         areaServed: b.areaServed,
         sameAs: b.sameAs,
         ...(b.googleBusinessProfile ? { googleBusinessProfile: b.googleBusinessProfile } : {}),
@@ -238,10 +250,11 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const skill = model.skills.get(CONSULTATION_SKILL);
       const verified = skill?.record.verified === true;
       const m = metaFor(model, t, verified && skill ? skill.record.url : SOURCE.llmsTxt, verified ? model.snapshot.skillsIndex.meta.lastModified : model.snapshot.llmsTxt.meta.lastModified);
-      // Older than 7 days: no phone or email; the contact page, hours and consultation stay.
+      // Older than 7 days: no phone or email (also not in the hours text); the contact page, hours and consultation stay.
       const expired = freshness(model, t).expired;
       const b = model.business;
-      // A guide that states an unapproved amount (or other price sentences) gives nothing; while pricing is withheld, bullets with an amount are left out.
+      const hours = servedHours(model, expired);
+      // A guide the price scan withholds (a fee line) or that quotes other price sentences gives nothing; while pricing is withheld, bullets with an amount are left out.
       const pricing = pricingState(model, t);
       const bullets = (heading: string) =>
         skill ? skillBullets(skill.parsed, heading).filter((x) => pricing.available || !MONEY.test(x)).map((x) => shownText(model, x, expired)) : [];
@@ -251,7 +264,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
         contactPage: SOURCE.contactPage,
         ...(b?.telephone && !expired ? { telephone: b.telephone } : {}),
         ...(b?.email && !expired ? { email: b.email } : {}),
-        ...(model.hoursNote ? { hours: model.hoursNote } : {}),
+        ...(hours ? { hours } : {}),
         ...(verified && skill && skill.scan.cls !== 'fees' && !skill.problem
           ? { consultation: bullets('What the consultation is'), whatToShare: bullets('What to share') }
           : {}),
@@ -357,7 +370,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const needle = contains?.toLowerCase();
       const shown = (page: PageModel) => {
         const withheld = withheldReason(page, p) !== null;
-        return { withheld, title: shownTitle(page, withheld), description: withheld || !page.description ? null : shownText(model, page.description, expired) };
+        return { withheld, title: titleOf(model, page, withheld, expired), description: withheld || !page.description ? null : shownText(model, page.description, expired) };
       };
       const matches = model.pages.filter((page) => {
         if (section === 'key' ? !model.keyIds.has(page.id) : section !== 'all' && page.section !== section) return false;
@@ -427,7 +440,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
             const page = model.byId.get(id);
             if (!page) return [];
             const withheld = withheldReason(page, p) !== null;
-            return [{ id: page.id, title: shownTitle(page, withheld), url: page.url, snippet: snippetFor(model, page, p, expired) }];
+            return [{ id: page.id, title: titleOf(model, page, withheld, expired), url: page.url, snippet: snippetFor(model, page, p, expired) }];
           }),
         ...metaFor(model, t, SOURCE.llmsTxt, model.snapshot.llmsTxt.meta.lastModified),
       });
@@ -478,7 +491,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       const p = pricingState(model, t);
       const expired = freshness(model, t).expired;
       const withheld = withheldReason(page, p) !== null;
-      const title = shownTitle(page, withheld);
+      const title = titleOf(model, page, withheld, expired);
       let text =
         page.id === '/pricing'
           ? pricingPageText(title, page, p)
@@ -514,7 +527,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     const skill = model.skills.get(name);
     const url = skill?.record.url ?? SOURCE.llmsTxt;
     if (!skill || !skill.record.verified) return `This guide is not available from this server right now. Read it at ${url}.`;
-    // A guide with an amount other than the approved price, or other price sentences, is never served.
+    // A guide the price scan withholds (an amount other than the approved price, or the approved price it cannot bind to GBP Lite alone), or one with other price sentences, is never served.
     if (skill.scan.cls === 'fees' || skill.problem) return `This guide is not available from this server right now. Read it at ${url}.`;
     const t = now();
     if (skill.scan.cls === 'approved' && !pricingState(model, t).available) {
@@ -523,15 +536,29 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
     return shownText(model, skill.parsed.body, freshness(model, t).expired);
   };
 
-  /** Prompt title and description; the fallback when the guide states an amount there. */
+  /**
+   * Prompt title and description; the fallback when the guide states an
+   * amount there. The server is built per request, so after 7 days they are
+   * read without the phone or email.
+   */
+  const promptsExpired = freshness(model, now()).expired;
   const skillMeta = (name: string, fallbackTitle: string) => {
     const skill = model.skills.get(name);
     const title = skill?.parsed.title || fallbackTitle;
     const description = skill?.record.indexDescription || skill?.parsed.description || fallbackTitle;
-    return { title: MONEY.test(title) ? fallbackTitle : title, description: MONEY.test(description) ? fallbackTitle : description };
+    return {
+      title: shownText(model, MONEY.test(title) ? fallbackTitle : title, promptsExpired),
+      description: shownText(model, MONEY.test(description) ? fallbackTitle : description, promptsExpired),
+    };
   };
 
   const userText = (text: string) => ({ role: 'user' as const, content: { type: 'text' as const, text } });
+
+  /** A prompts/get result: the messages, then, once the copy is more than 72 hours old, a dated note that it may be out of date. */
+  const promptResult = (messages: ReturnType<typeof userText>[]) => {
+    const f = freshness(model, now());
+    return { messages: f.stale ? [...messages, userText(stalePromptNote(f.checkedAt))] : messages };
+  };
 
   server.registerPrompt(
     'local_howl_services_and_pricing',
@@ -539,12 +566,12 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       ...skillMeta(PRICING_SKILL, 'Local Howl services and pricing'),
       argsSchema: z.object({ question: z.string().max(500).optional().describe("The user's question.") }),
     },
-    ({ question }) => ({ messages: [userText(promptBody(PRICING_SKILL)), ...(question ? [userText(question)] : [])] }),
+    ({ question }) => promptResult([userText(promptBody(PRICING_SKILL)), ...(question ? [userText(question)] : [])]),
   );
 
-  server.registerPrompt('local_howl_free_consultation', { ...skillMeta(CONSULTATION_SKILL, 'Start with a free Local Howl consultation') }, () => ({
-    messages: [userText(promptBody(CONSULTATION_SKILL))],
-  }));
+  server.registerPrompt('local_howl_free_consultation', { ...skillMeta(CONSULTATION_SKILL, 'Start with a free Local Howl consultation') }, () =>
+    promptResult([userText(promptBody(CONSULTATION_SKILL))]),
+  );
 
   server.registerPrompt(
     'local_howl_case_studies',
@@ -552,7 +579,7 @@ export function buildServer({ model, now }: ServerOptions): McpServer {
       ...skillMeta(CASE_STUDIES_SKILL, 'Quote Local Howl case studies correctly'),
       argsSchema: z.object({ industry: z.string().max(100).optional().describe('An industry, such as roofing or HVAC.') }),
     },
-    ({ industry }) => ({ messages: [userText(promptBody(CASE_STUDIES_SKILL)), ...(industry ? [userText(`Industry: ${industry}`)] : [])] }),
+    ({ industry }) => promptResult([userText(promptBody(CASE_STUDIES_SKILL)), ...(industry ? [userText(`Industry: ${industry}`)] : [])]),
   );
 
   return server;

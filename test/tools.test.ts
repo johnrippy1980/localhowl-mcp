@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
 
 import { normalizeId } from '../src/ids.js';
-import { pricingState, WITHHELD_PRICES_BULLET, withheldReason, type SiteModel } from '../src/model.js';
-import { PRICING_PAGE_ID } from '../src/pricing.js';
-import { CASE_STUDY_NOTE, cursorTag, PREAMBLE, WITHHELD_PAGE_NOTE } from '../src/server.js';
+import { pricingState, redactContactDetails, searchPages, WITHHELD_PRICES_BULLET, withheldReason, type SiteModel } from '../src/model.js';
+import { onlyApprovedAmounts, PRICING_PAGE_ID, REVIEWED_PRICING_AMOUNTS } from '../src/pricing.js';
+import { CASE_STUDY_NOTE, cursorTag, PREAMBLE, stalePromptNote, WITHHELD_PAGE_NOTE } from '../src/server.js';
 import { app, call, callRaw, client, DAY, editedSnapshot, HOUR, model, REFRESH } from './helpers.js';
 
 const all = (list: { pages: { id: string }[] }) => list.pages.map((p) => p.id);
@@ -14,13 +14,38 @@ const S1 = 'GBP Lite is $1,200 a month on a 12-month agreement.';
 const S2 = 'GBP Basic+ and Local Growth Standard are priced on request.';
 /** The add-on fees /pricing lists: never in any output. */
 const ADD_ON_FEES = ['$50 per platform', '$99 for a bundle', '$300 one-time', '$300'];
+/**
+ * An add-on fee value (the reviewed amounts other than the approved price, REVIEWED_PRICING_AMOUNTS) in any
+ * currency form the price scan reads ("$50", "$ 99", "$**300**", "&#36;50", "300 USD", "50 dollars"; "$50.00" too,
+ * not "$500" or "$50,000"): the scan withholds text with such an amount and no reviewed line has one, so it is never
+ * in any output, whatever the copy.
+ */
+const ADD_ON_VALUES = REVIEWED_PRICING_AMOUNTS.filter((r) => !r.approved).map((r) => r.value);
+const ADD_ON_FEE = new RegExp(
+  ADD_ON_VALUES.flatMap((v) => [
+    String.raw`(?:[$＄€£]|&#0*36;|&dollar;)(?:[\s*_~]|<\/?su[pb]>)*${v}(?:\.00)?(?![\d.,]\d|\d)`,
+    String.raw`(?<![\d.,])${v}(?:\.00)?[\s-]*(?:U\.?S\.?[\s-]*)?(?:USD|dollars?)\b`,
+  ]).join('|'),
+  'i',
+);
 
 const base = model();
 /** The two price sentences as this copy's llms.txt Prices bullet states them. */
 const pricesBullet = base.llms.instructions.find((b) => b.startsWith('Prices:')) ?? '';
 const statements = base.guard.ok ? base.guard.statements : (['', ''] as [string, string]);
-/** The lines of /pricing that state other amounts (the add-on fees): never in any output. */
-const PRICING_FEE_LINES = base.byId.get(PRICING_PAGE_ID)!.scan.feeLines.filter((l) => l.trim().length > 20);
+/** An add-on fee value written as a bare number ("| Post sharing | 50 |"), not part of another number. */
+const BARE_ADD_ON_VALUE = new RegExp(ADD_ON_VALUES.map((v) => String.raw`(?<![\d.,])${v}(?!\d|[.,]\d)`).join('|'));
+/**
+ * The lines of a copy's /pricing that state other amounts (the add-on fees): never in any output. A line that states
+ * only the approved price, with no add-on value in it, is left out: the scan withholds it where it cannot tell the
+ * price is stated for GBP Lite alone (next to another plan), yet the approved sentence is in get_pricing and in pages
+ * that are served.
+ */
+const feeLinesOf = (m: SiteModel) =>
+  m.byId
+    .get(PRICING_PAGE_ID)!
+    .scan.feeLines.filter((l) => l.trim().length > 20 && (BARE_ADD_ON_VALUE.test(l) || !onlyApprovedAmounts(l, m.guard.ok ? m.guard.statements : statements)));
+const PRICING_FEE_LINES = feeLinesOf(base);
 
 let open: { close(): Promise<void> }[] = [];
 afterEach(async () => {
@@ -117,14 +142,54 @@ describe('fetch and the add-on fees', () => {
 
   it.each([
     ['1 hour', HOUR],
+    ['100 hours (stale, pricing still stated)', 100 * HOUR],
     ['8 days', 8 * DAY],
   ])('no output at %s carries an add-on fee or a fee line of /pricing', async (_label, age) => {
     const outputs = await everyOutput(await connect(age));
     expect(outputs.length).toBeGreaterThan(base.pages.length);
     for (const [where, text] of outputs) {
       for (const fee of ADD_ON_FEES) expect(text, where).not.toContain(fee);
+      expect(text, where).not.toMatch(ADD_ON_FEE);
       for (const line of PRICING_FEE_LINES) expect(text, where).not.toContain(JSON.stringify(line).slice(1, -1));
     }
+  });
+
+  /** The round-7 review's copies where /pricing restates the approved sentence next to another plan (rbD1, rbD4). */
+  const NEXT_TO_ANOTHER_PLAN: [string, (text: string) => string][] = [
+    [
+      'rbD1 (a section on GBP Basic+ restates S1)',
+      (t) => `${t}\n\n## HOW GBP BASIC+ COMPARES.\n\n${statements[0]}\n\nGBP Basic+ adds deeper audits, backlinks and schema code for five pages, and is quoted for your market.\n`,
+    ],
+    ['rbD4 (S1, then "GBP Basic+ also adds ...")', (t) => `${t}\n\n${statements[0].slice(0, -1)}, with a deposit to start.\nGBP Basic+ also adds deeper technical audits and backlink building.\n`],
+  ];
+  it.each(NEXT_TO_ANOTHER_PLAN)('%s: no output carries a fee line of that copy’s /pricing', async (_label, plant) => {
+    const m = model(
+      editedSnapshot((s) => {
+        const p = s.pages.find((x) => x.id === PRICING_PAGE_ID)!;
+        p.text = plant(p.text);
+      }),
+    );
+    const lines = feeLinesOf(m);
+    for (const [where, text] of await everyOutput(await connect(HOUR, m))) {
+      for (const line of lines) expect(text, where).not.toContain(JSON.stringify(line).slice(1, -1));
+    }
+  });
+
+  it('the fee lines checked keep a row whose only currency amount is the approved price but which has a bare add-on value', () => {
+    const m = model(
+      editedSnapshot((s) => {
+        const p = s.pages.find((x) => x.id === PRICING_PAGE_ID)!;
+        p.text = `${p.text}\n\n| Plan | Monthly price | Post sharing, per platform |\n| --- | --- | --- |\n| GBP Lite | $1,200 | 50 |\n`;
+      }),
+    );
+    expect(feeLinesOf(m)).toContain('| GBP Lite | $1,200 | 50 |');
+    expect(BARE_ADD_ON_VALUE.test('| GBP Lite | $1,200 | 50 |')).toBe(true);
+    for (const other of ['| GBP Lite | $1,200 | 500 |', 'GBP Lite is $1,200 a month on a 12-month agreement.', '1,250 searches', '50.5']) expect(BARE_ADD_ON_VALUE.test(other), other).toBe(false);
+  });
+
+  it('the add-on fee pattern catches the forms the price scan reads, and not other amounts', () => {
+    for (const fee of ['$50', '$ 99', '$**300**', '&#36;50', '<sup>$</sup>99', '300 USD', '50 dollars', '300 US dollars', '$50.00']) expect(fee).toMatch(ADD_ON_FEE);
+    for (const other of ['$500', '$50,000', '$1,300', '$3,000', '$50.50', '150 dollars', '$13.98']) expect(other).not.toMatch(ADD_ON_FEE);
   });
 
   it('a page that restates the approved price is served while pricing is available, withheld after 7 days', async () => {
@@ -222,8 +287,9 @@ describe('list_pages and search', () => {
     const p = pricingState(base, base.checkedAtMs + HOUR);
     const cs = await call(c, 'list_pages', { section: 'case_studies', limit: 200 });
     for (const page of cs.pages) expect(page.note, page.id).toBe(withheldReason(base.byId.get(page.id)!, p) ? WITHHELD_PAGE_NOTE : CASE_STUDY_NOTE);
-    const key = await call(c, 'list_pages', { section: 'key' });
-    expect(key.total).toBeGreaterThan(0);
+    const key = await call(c, 'list_pages', { section: 'key', limit: 200 });
+    expect(key.total).toBe(base.keyIds.size);
+    expect(all(key).sort()).toEqual([...base.keyIds].sort());
   });
 
   it.skipIf(REFRESH)('today’s copy has 107 pages: 67 pages, 13 posts and 27 case studies, none withheld', async () => {
@@ -255,19 +321,24 @@ describe('list_pages and search', () => {
 
   it('a cursor is bound to its section and contains filter', async () => {
     const c = await connect();
-    const posts = await call(c, 'list_pages', { section: 'posts', limit: 1 });
+    // A section with at least two pages in the copy under test (today: posts; a refreshed copy may have fewer posts), and another one.
+    const count = (s: string) => base.pages.filter((p) => p.section === s).length;
+    const section = (['posts', 'case_studies', 'pages'] as const).find((s) => count(s) >= 2)!;
+    const other = section === 'pages' ? 'posts' : 'pages';
+    const posts = await call(c, 'list_pages', { section, limit: 1 });
     expect(posts.nextCursor).toMatch(/^1\.[0-9a-f]{4}$/);
-    expect((await call(c, 'list_pages', { section: 'posts', limit: 1, cursor: posts.nextCursor })).pages).toHaveLength(1);
+    expect((await call(c, 'list_pages', { section, limit: 1, cursor: posts.nextCursor })).pages).toHaveLength(1);
     // The same filter in other spellings: section all is the default, contains is case-insensitive.
     const seo = await call(c, 'list_pages', { contains: 'SEO', limit: 2 });
-    expect((await call(c, 'list_pages', { contains: 'seo', limit: 2, cursor: seo.nextCursor })).pages).toHaveLength(2);
+    // The next page of the same filter: up to 2 more of the copy's pages that match (today: many).
+    if (seo.nextCursor) expect((await call(c, 'list_pages', { contains: 'seo', limit: 2, cursor: seo.nextCursor })).pages).toHaveLength(Math.min(2, seo.total - 2));
     expect((await call(c, 'list_pages', { section: 'all', limit: 2 })).nextCursor).toBe((await call(c, 'list_pages', { limit: 2 })).nextCursor);
 
     for (const args of [
-      { section: 'pages', cursor: posts.nextCursor },
+      { section: other, cursor: posts.nextCursor },
       { cursor: posts.nextCursor },
-      { section: 'posts', contains: 'seo', cursor: posts.nextCursor },
-      { section: 'posts', cursor: `1.${posts.nextCursor.endsWith('0000') ? 'ffff' : '0000'}` },
+      { section, contains: 'seo', cursor: posts.nextCursor },
+      { section, cursor: `1.${posts.nextCursor.endsWith('0000') ? 'ffff' : '0000'}` },
     ]) {
       const r = await callRaw(c, 'list_pages', args);
       expect(r.isError, JSON.stringify(args)).toBe(true);
@@ -296,8 +367,8 @@ describe('list_pages and search', () => {
   it('search returns up to 8 known pages and never the pricing page', async () => {
     const c = await connect();
     const r = await call(c, 'search', { query: 'roofing case study' });
-    expect(r.results.length).toBeGreaterThan(0);
-    expect(r.results.length).toBeLessThanOrEqual(8);
+    // As many as the copy's index finds, at most 8 (today: 8).
+    expect(r.results.length).toBe(Math.min(8, searchPages(base, 'roofing case study').length));
     for (const hit of r.results) expect(base.byId.has(hit.id), hit.id).toBe(true);
     const fees = await call(c, 'search', { query: 'multi-platform post sharing bundle removal fee' });
     expect(fees.results.map((x: { id: string }) => x.id)).not.toContain('/pricing');
@@ -312,10 +383,10 @@ describe('business, contact and rules', () => {
     expect(r.name).toBe(base.business?.name);
     expect(r.telephone).toBe(base.business?.telephone);
     expect(r.services).toHaveLength(base.services.length);
-    expect(r.services.length).toBeGreaterThan(0);
   });
 
   it.skipIf(REFRESH)('today’s business info: Local Howl, its phone and 13 services', async () => {
+    expect(base.services.length).toBeGreaterThan(0);
     const r = await call(await connect(), 'get_business_info');
     expect(r.name).toBe('Local Howl');
     expect(String(r.telephone).replace(/\D/g, '')).toContain('8562809614');
@@ -326,7 +397,10 @@ describe('business, contact and rules', () => {
     const fresh = await call(await connect(), 'get_contact_options');
     expect(fresh).toMatchObject({ available: true, canSubmit: false, contactPage: 'https://www.localhowl.com/contact' });
     const old = await call(await connect(8 * DAY), 'get_contact_options');
-    expect(old).toMatchObject({ available: true, reason: 'snapshot_older_than_7_days', canSubmit: false, hours: fresh.hours });
+    // The hours stay; a phone or email written after them is replaced (round-3 review MCP3-4).
+    expect(old).toMatchObject({ available: true, reason: 'snapshot_older_than_7_days', canSubmit: false });
+    // Checked on its own: a refreshed copy may have no hours the server can read (round-4 review R4-MCP-5).
+    expect(old.hours).toBe(fresh.hours && redactContactDetails(fresh.hours, base.phonePattern, base.emailPattern));
     expect(old.telephone).toBeUndefined();
     expect(old.email).toBeUndefined();
   });
@@ -361,9 +435,64 @@ describe('prompts', () => {
     expect(list.prompts.map((p) => p.name).sort()).toEqual(['local_howl_case_studies', 'local_howl_free_consultation', 'local_howl_services_and_pricing']);
     const pricing = await c.getPrompt({ name: 'local_howl_services_and_pricing', arguments: {} });
     const body = (pricing.messages[0].content as { text: string }).text;
-    expect(body).toBe(base.skills.get('local-howl-services-and-pricing')!.parsed.body);
-    expect(body).toContain('Say exactly:');
-    expect(body).toContain(statements[0]);
+    const skill = base.skills.get('local-howl-services-and-pricing')!;
+    // Verbatim, unless the copy under test withholds the guide: a refreshed copy may bring a line the price scan cannot
+    // bind to GBP Lite alone (round-4 review R4-MCP-1); the snapshot warns, the guard and get_pricing stay.
+    if (!REFRESH) expect(skill.scan.cls).not.toBe('fees');
+    if (skill.record.verified && skill.scan.cls !== 'fees') {
+      expect(body).toBe(skill.parsed.body);
+      expect(body).toContain('Say exactly:');
+      expect(body).toContain(statements[0]);
+    } else {
+      expect(body).toBe(`This guide is not available from this server right now. Read it at ${skill.record.url}.`);
+    }
     for (const fee of ADD_ON_FEES) expect(body).not.toContain(fee);
+  });
+
+  describe('once the copy is more than 72 hours old, every prompts/get result ends with a dated note (round-2 review MCP2-9)', () => {
+    const checkedAt = base.snapshot.checked.checkedAt;
+    const note = stalePromptNote(checkedAt);
+    const calls: [string, Record<string, string>][] = [
+      ['local_howl_services_and_pricing', { question: 'How much is GBP Lite?' }],
+      ['local_howl_services_and_pricing', {}],
+      ['local_howl_free_consultation', {}],
+      ['local_howl_case_studies', { industry: 'roofing' }],
+      ['local_howl_case_studies', {}],
+    ];
+    const texts = (messages: { content: unknown }[]) => messages.map((m) => (m.content as { text: string }).text);
+
+    it('the note names the date the copy was checked and the site', () => {
+      expect(note).toBe(`Note: this copy of www.localhowl.com was checked at ${checkedAt} and may be out of date. Check https://www.localhowl.com before relying on it.`);
+    });
+
+    it.each([
+      ['1 hour', HOUR],
+      ['72 hours', 72 * HOUR],
+    ])('at %s: no note, the messages are the guide and the argument', async (_label, age) => {
+      const c = await connect(age);
+      for (const [name, args] of calls) {
+        const r = await c.getPrompt({ name, arguments: args });
+        expect(texts(r.messages).some((t) => t.includes('may be out of date')), name).toBe(false);
+        expect(r.messages, name).toHaveLength(1 + Object.keys(args).length);
+      }
+    });
+
+    it.each([
+      ['72 hours and a minute', 72 * HOUR + 60_000],
+      ['4 days', 4 * DAY],
+      ['8 days', 8 * DAY],
+    ])('at %s: the same messages, then one user message with the note', async (_label, age) => {
+      const fresh = await connect();
+      const c = await connect(age);
+      for (const [name, args] of calls) {
+        const r = await c.getPrompt({ name, arguments: args });
+        expect(r.messages.at(-1), name).toEqual({ role: 'user', content: { type: 'text', text: note } });
+        expect(texts(r.messages).filter((t) => t === note), name).toHaveLength(1);
+        const before = texts((await fresh.getPrompt({ name, arguments: args })).messages);
+        expect(r.messages, name).toHaveLength(before.length + 1);
+        // The argument still follows the guide (or the text that stands in for it).
+        expect(texts(r.messages).slice(1, -1), name).toEqual(before.slice(1));
+      }
+    });
   });
 });

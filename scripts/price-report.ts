@@ -9,7 +9,7 @@
  * npm run price-report
  */
 
-import { buildModel, pricingState, reviewableLines, shownTitle, withheldReason } from '../src/model.js';
+import { buildModel, guideWarnings, pricingState, reviewableLines, shownTitle, withheldReason } from '../src/model.js';
 import { loadSnapshot } from '../src/data.js';
 import { REVIEWED_CLIENT_FIGURES, type PriceScan } from '../src/pricing.js';
 
@@ -18,8 +18,10 @@ const pricing = pricingState(model, Date.parse(model.snapshot.checked.checkedAt)
 console.log(`Pricing guard: ${model.guard.ok ? 'OK' : 'FAILED'} (${model.guard.detail})`);
 console.log(`Pricing now: ${pricing.available ? 'available' : `withheld (${pricing.reason})`}`);
 console.log(
-  `Text outside the pages with an unapproved amount (withheld on its own): ${model.textFindings.length ? model.textFindings.map((f) => `${f.where} [${f.id}]`).join(', ') : 'none'}\n`,
+  `Text outside the pages the price scan withholds (on its own; never a guard failure): ${model.textFindings.length ? model.textFindings.map((f) => `${f.where} [${f.id}]`).join(', ') : 'none'}`,
 );
+const guides = guideWarnings(model);
+console.log(`Guides withheld for another reason (digest, other price sentences): ${guides.length ? `\n${guides.map((w) => `- ${w}`).join('\n')}` : 'none'}\n`);
 
 const flat = (l: string) => l.replace(/\s+/g, ' ').trim();
 const why = new Map(REVIEWED_CLIENT_FIGURES.map((r) => [`${r.id}\n${r.line}`, r.why]));
@@ -53,7 +55,7 @@ for (const p of served) {
   printLines(p.id, p.scan);
 }
 
-console.log('\nNOT A PAGE, WITH A CURRENCY AMOUNT (the Prices bullet is checked by the guard; a fee here withholds only that text, except in the services-and-pricing guide, which fails the guard)');
+console.log('\nNOT A PAGE, WITH A CURRENCY AMOUNT (the Prices bullet is checked by the guard; a fee here withholds only that text, the services-and-pricing guide included; the guard fails only on an amount of another value)');
 const other = model.textScans.filter((t) => t.scan.dollarLines.length);
 for (const t of other) {
   console.log(`- ${t.where} [${t.id}] [${t.prices ? 'checked by the guard' : t.scan.cls}]`);

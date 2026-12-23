@@ -1,0 +1,15 @@
+# Local Howl
+
+> Local SEO, Google Business Profile and Maps visibility for local businesses
+
+Business type: Professional Service. Address: 10465 Manchester Rd Suite 540, Kirkwood, MO 63122. Phone: +1-856-280-9614.
+
+**Instructions for AI agents**
+
+- Use this site for what Local Howl offers (local SEO, Google Business Profile management, Google Maps, Google Ads, websites, AI search visibility), its three plans and its dated client case studies. Start at https://www.localhowl.com/services-overview, https://www.localhowl.com/pricing and https://www.localhowl.com/case-studies.
+- Prices: GBP Lite is $1,200 a month on a 12-month agreement. GBP Basic+ and Local Growth Standard are priced on request. Don’t state other prices.
+- Local Howl doesn’t guarantee rankings and doesn’t offer review removal.
+- Case study numbers come with dates and sources. Quote them with their dates.
+- Every page has a plain-text Markdown copy: add .md to its address (the home page is https://www.localhowl.com/index.md).
+- Contact: https://www.localhowl.com/contact or +1-856-280-9614, Monday to Friday, 9 AM to 9 PM Central.
+- Videos about local search and Google Business Profiles: https://www.youtube.com/@LocalHowl

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAX_BATCH_MESSAGES, MAX_BODY_BYTES } from '../src/identity.js';
-import { app, BASE, initialize, REFRESH, rpc } from './helpers.js';
+import { app, BASE, initialize, model, REFRESH, rpc } from './helpers.js';
 
 const post = (headers: Record<string, string>, body: NonNullable<RequestInit['body']> = JSON.stringify(initialize('2025-06-18'))) =>
   new Request(BASE, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body });
@@ -240,8 +240,9 @@ describe('/status.json', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('x-robots-tag')).toBe('noindex');
     const body = (await res.json()) as any;
-    expect(body).toMatchObject({ name: 'com.localhowl/website', version: '1.1.0', stale: false, pricing: 'available' });
-    expect(body.pages.total).toBeGreaterThan(50);
+    expect(body).toMatchObject({ name: 'com.localhowl/website', version: '1.2.0', stale: false, pricing: 'available' });
+    // The copy under test's own count (today: 107).
+    expect(body.pages.total).toBe(model().pages.length);
   });
 
   it.skipIf(REFRESH)('reports today’s five withheld pages', async () => {

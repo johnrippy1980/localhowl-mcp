@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 9 * * 1,4'
   workflow_dispatch:
+    inputs:
+      accept_removals:
+        description: 'Write the copy even when pages of the last copy are missing from it (npm run snapshot -- --accept-removals). Scheduled runs never do.'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -11,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -20,7 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Copy www.localhowl.com (2 s between requests; stops on 429/5xx and keeps the last good copy)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.accept_removals) }}
         run: npm run snapshot
+      - name: Copy www.localhowl.com, writing it without pages of the last copy that are gone (manual run with accept_removals)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.accept_removals }}
+        run: npm run snapshot -- --accept-removals
       - run: npm run price-report
       - run: npm run typecheck
       - run: npm run test:refresh

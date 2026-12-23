@@ -5,31 +5,46 @@
  *   npm run snapshot              full run, writes data/ when it succeeds
  *   npm run snapshot -- --plan    llms.txt and sitemaps only, writes nothing
  *   npm run snapshot -- --accept-changes   allow a large change in pages
+ *   npm run snapshot -- --accept-removals  allow pages of the last copy to be left out
  *
  * Politeness rules (WP Engine rate-limits this site with HTTP 429):
  * - requests go only to https://www.localhowl.com, one at a time, 2 s apart
- * - at most 150 requests per run
+ * - at most one request per page llms.txt lists plus 40, never more than 600
+ *   per run (snapshot-checks.ts requestBudget)
  * - redirects are not followed (a page that redirects is skipped)
  * - the first 429 or 5xx stops the run and data/ is left as it was
  *
  * The pricing guard and the price scan are the server's own: the script builds
- * the same model the server builds from the new copy. Text outside the pages
- * with an unapproved amount (an llms.txt bullet, a brand fact, a guide other
- * than services-and-pricing, a catalog service) is printed as a warning only:
- * the server withholds that text by itself.
+ * the same model the server builds from the new copy. These are printed as
+ * warnings only, because the server withholds that text by itself:
+ * - text outside the pages that the price scan withholds (an llms.txt bullet,
+ *   a brand fact, a guide, the services-and-pricing guide included, a catalog
+ *   service);
+ * - a guide that does not match its index digest, and a consultation guide
+ *   that quotes price sentences other than the approved ones;
+ * - a page the last copy (data/) served that the new copy withholds, with the
+ *   lines that cause it;
+ * - no opening hours found in the llms.txt Contact bullet (the server then
+ *   leaves the hours out).
  *
- * Exit codes: 0 ok (warnings included); 1 stopped (429/5xx/network/budget),
- * data/ unchanged; 2 a content guard failed, data/ unchanged; 3 written, but
- * the pricing guard failed, so the server withholds pricing until it is
- * fixed. Any other error also exits non-zero.
+ * A page of the last copy (data/pages.json) that the new copy leaves out, for
+ * any reason (a non-200 answer, another content type, no "# " title, a
+ * Canonical mismatch, no longer in llms.txt or the sitemaps), is listed, and
+ * the run stops without writing unless --accept-removals is given.
+ *
+ * Exit codes (scripts/snapshot-checks.ts EXIT): 0 written (warnings
+ * included); 1 stopped (429/5xx/network/budget), data/ unchanged; 2 a content
+ * guard failed, data/ unchanged; 3 written, but the pricing guard failed, so
+ * the server withholds pricing until it is fixed; 4 a page of the last copy
+ * would be left out, data/ unchanged. Any other error also exits non-zero.
  */
 
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { sha256Hex, skillFile, skillsIndexEntries, type CheckedJson, type PageIndexEntry, type SkillRecord, type Snapshot, type SourceMeta } from '../src/data.js';
+import { loadSnapshot, sha256Hex, skillFile, skillsIndexEntries, type CheckedJson, type PageIndexEntry, type SkillRecord, type Snapshot, type SourceMeta } from '../src/data.js';
 import { SITE_HOST, SITE_ORIGIN, SNAPSHOT_USER_AGENT } from '../src/identity.js';
-import { buildModel, textFindingWarnings } from '../src/model.js';
+import { buildModel, guideWarnings, textFindingWarnings, type SiteModel } from '../src/model.js';
 import {
   fileForId,
   hoursFromContactBullet,
@@ -46,9 +61,21 @@ import {
   type SectionId,
   type SitemapEntry,
 } from '../src/site.js';
+import {
+  BLOCKING_GUARDS,
+  EXIT,
+  HOURS_WARNING,
+  missingPages,
+  newlyWithheld,
+  newlyWithheldWarnings,
+  removalDecision,
+  removalsGuard,
+  REQUEST_CAP,
+  requestBudget,
+  WARN_ONLY_GUARDS,
+} from './snapshot-checks.js';
 
 const SPACING_MS = 2000;
-const MAX_REQUESTS = 150;
 const TIMEOUT_MS = 30_000;
 const DATA_DIR = join(process.cwd(), 'data');
 const LOG_FILE = join(process.cwd(), '.snapshot-log.json');
@@ -56,6 +83,7 @@ const LOG_FILE = join(process.cwd(), '.snapshot-log.json');
 const args = new Set(process.argv.slice(2));
 const PLAN_ONLY = args.has('--plan');
 const ACCEPT_CHANGES = args.has('--accept-changes');
+const ACCEPT_REMOVALS = args.has('--accept-removals');
 
 class StopError extends Error {}
 
@@ -79,6 +107,8 @@ interface LogLine {
 
 class PoliteFetcher {
   count = 0;
+  /** The request budget: REQUEST_CAP until llms.txt is read, then requestBudget(pages it lists). */
+  budget = REQUEST_CAP;
   private lastEnd = 0;
   readonly log: LogLine[] = [];
 
@@ -87,7 +117,7 @@ class PoliteFetcher {
     if (u.protocol !== 'https:' || u.hostname !== SITE_HOST || u.port !== '' || u.username || u.password) {
       throw new StopError(`refusing to fetch ${url}: only ${SITE_ORIGIN} is allowed`);
     }
-    if (this.count >= MAX_REQUESTS) throw new StopError(`request budget of ${MAX_REQUESTS} reached`);
+    if (this.count >= this.budget) throw new StopError(`request budget of ${this.budget} reached (pages listed in llms.txt + 40, at most ${REQUEST_CAP})`);
     const wait = this.lastEnd + SPACING_MS - Date.now();
     if (this.count > 0 && wait > 0) await new Promise((r) => setTimeout(r, wait));
     this.count++;
@@ -200,6 +230,17 @@ function readPrevious(): PreviousIndex | null {
   }
 }
 
+/** The model the current code builds from the last copy (data/), or null when there is none or it cannot be read. */
+function readPreviousModel(): SiteModel | null {
+  if (!existsSync(join(DATA_DIR, 'checked.json'))) return null;
+  try {
+    return buildModel(loadSnapshot(DATA_DIR));
+  } catch (err) {
+    console.warn(`  note: the last copy in data/ could not be read, so served pages are not compared: ${(err as Error).message}`);
+    return null;
+  }
+}
+
 function writeAtomically(files: Map<string, Buffer | string>): void {
   const tmp = join(process.cwd(), `data.tmp-${process.pid}`);
   const old = join(process.cwd(), `data.old-${process.pid}`);
@@ -253,7 +294,9 @@ function contentGuards(llms: ParsedLlms, catalog: unknown, skills: SkillRecord[]
   };
   const missing = Object.entries(rules).filter(([, ok]) => !ok).map(([name]) => name);
   guards.rules = { ok: missing.length === 0, detail: missing.length ? `missing: ${missing.join(', ')}` : 'all present' };
-  guards.hours = { ok: Boolean(hoursFromContactBullet(llms.instructions)), detail: hoursFromContactBullet(llms.instructions) ?? 'not found' };
+  // A warning only (WARN_ONLY): without hours the server leaves them out.
+  const hours = hoursFromContactBullet(llms.instructions);
+  guards.hours = hours ? { ok: true, detail: hours } : { ok: false, detail: 'not found in the llms.txt Contact bullet (warning: the copy is still written, without hours)' };
   guards.businessNode = { ok: Boolean(node?.name), detail: node?.name ? String(node.name) : 'no LocalBusiness node in the AI catalog' };
   return guards;
 }
@@ -279,6 +322,8 @@ async function main(): Promise<number> {
         if (!listed.has(id)) listed.set(id, { section: section.section, title: entry.title, ...(entry.description ? { description: entry.description } : {}) });
       }
     }
+    f.budget = requestBudget(listed.size);
+    console.log(`pages listed in llms.txt: ${listed.size}; request budget: ${f.budget}`);
 
     if (PLAN_ONLY) {
       const { urls, children } = await fetchSitemaps(f);
@@ -288,7 +333,7 @@ async function main(): Promise<number> {
       console.log(`in sitemaps, not in llms.txt: ${[...ids].filter((i) => !listed.has(i)).join(', ') || 'none'}`);
       console.log(`in llms.txt, not in sitemaps: ${[...listed.keys()].filter((i) => !ids.has(i)).join(', ') || 'none'}`);
       printLog(f);
-      return 0;
+      return EXIT.ok;
     }
 
     const catalogRes = await f.get(`${SITE_ORIGIN}/.well-known/ai-catalog.json`, 'application/json');
@@ -391,6 +436,8 @@ async function main(): Promise<number> {
     for (const s of skills) guards[`skill:${s.name}`] = { ok: s.verified, detail: s.verified ? 'digest matches the index' : `digest ${s.digest} != ${s.expectedDigest}` };
 
     const previous = readPrevious();
+    // Pages of the last copy that this copy leaves out, for any reason.
+    const missing = previous ? missingPages(previous.pages, pages, skipped) : [];
     if (previous && previous.pages.length > 0) {
       const before = new Map(previous.pages.map((p) => [p.id, p.sha256]));
       const after = new Map(pages.map((p) => [p.id, p.sha256]));
@@ -400,24 +447,41 @@ async function main(): Promise<number> {
       const changedShare = changed / before.size;
       guards.pageCount = { ok: countChange <= 0.1, detail: `${before.size} -> ${after.size} pages (${(countChange * 100).toFixed(1)}%, limit 10%)` };
       guards.pagesChanged = { ok: changedShare <= 0.3, detail: `${changed} of ${before.size} pages added, removed or changed (${(changedShare * 100).toFixed(1)}%, limit 30%)` };
+      guards.removals = removalsGuard(missing, ACCEPT_REMOVALS);
     } else {
       guards.pageCount = { ok: pages.length > 0, detail: `first snapshot: ${pages.length} pages` };
     }
 
     console.log(`kept: ${counts.total} (pages ${counts.pages}, posts ${counts.posts}, case_studies ${counts.case_studies}); skipped: ${skipped.length}`);
     for (const s of skipped) console.log(`  skipped ${s.url}: ${s.reason}`);
-    for (const [name, g] of Object.entries(guards)) console.log(`  guard ${g.ok ? 'ok  ' : 'FAIL'} ${name}: ${g.detail}`);
-    // Text outside the pages with an unapproved amount: a warning, not a failure (the server withholds that text itself).
-    for (const warning of textFindingWarnings(model)) console.warn(`  ${warning}`);
+    const warnOnly = new Set<string>(WARN_ONLY_GUARDS);
+    for (const [name, g] of Object.entries(guards)) console.log(`  guard ${g.ok ? 'ok  ' : warnOnly.has(name) ? 'warn' : 'FAIL'} ${name}: ${g.detail}`);
+    // Warnings, not failures: the server withholds that text itself. Text outside the pages the price scan
+    // withholds, a guide that fails its digest, a consultation guide with other price sentences, a page the
+    // last copy served that this one withholds, and no hours in the Contact bullet.
+    const previousModel = previous ? readPreviousModel() : null;
+    const served = previousModel ? newlyWithheldWarnings(newlyWithheld(previousModel, model)) : [];
+    const noHours = guards.hours.ok ? [] : [HOURS_WARNING];
+    for (const warning of [...textFindingWarnings(model), ...guideWarnings(model), ...served, ...noHours]) console.warn(`  ${warning}`);
 
-    const blocking = ['phone', 'rules', 'hours', 'businessNode', 'pageCount', 'pagesChanged'].filter((k) => guards[k] && !guards[k].ok);
+    const blocking = BLOCKING_GUARDS.filter((k) => guards[k] && !guards[k].ok);
     const overridable = new Set(['pageCount', 'pagesChanged']);
     const stillBlocking = blocking.filter((k) => !(ACCEPT_CHANGES && overridable.has(k)));
     if (stillBlocking.length) {
       console.error(`not written: guard(s) failed: ${stillBlocking.join(', ')}${stillBlocking.some((k) => overridable.has(k)) ? ' (re-run with --accept-changes if the change is real)' : ''}`);
       printLog(f);
-      return 2;
+      return EXIT.contentGuard;
     }
+
+    // A page of the last copy left out: listed; the run stops unless --accept-removals (never on a scheduled run).
+    const removal = removalDecision(missing, ACCEPT_REMOVALS);
+    for (const line of removal.lines) console.warn(line);
+    if (removal.exitCode !== null) {
+      console.error(removal.message);
+      printLog(f);
+      return removal.exitCode;
+    }
+    if (removal.message) console.warn(`  ${removal.message}`);
 
     // Price scan report (informational: the server decides at runtime; npm run price-report has the details).
     for (const p of model.pages) {
@@ -450,14 +514,14 @@ async function main(): Promise<number> {
       console.error(
         `PRICING GUARD FAILED: ${pricing.detail}. The server will withhold pricing until llms.txt, the services-and-pricing guide and the /pricing page agree.`,
       );
-      return 3;
+      return EXIT.pricingGuard;
     }
-    return 0;
+    return EXIT.ok;
   } catch (err) {
     if (err instanceof StopError) {
       console.error(`stopped, data/ left as it was: ${err.message}`);
       printLog(f);
-      return 1;
+      return EXIT.stopped;
     }
     printLog(f);
     throw err;
