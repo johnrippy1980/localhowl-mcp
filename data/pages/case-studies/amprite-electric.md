@@ -4,7 +4,7 @@
 
 Canonical: https://www.localhowl.com/case-studies/amprite-electric
 
-How we built Amprite Electric an 87-page, custom-coded website with dedicated service and city pages, so a Nashville commercial and industrial electrical contractor that has powered Middle Tennessee since 1961 is as easy to find in search as its name is on job sites.
+For Amprite Electric’s website and electrician SEO project, we built an 87-page custom-coded site with dedicated service and city pages for a Nashville commercial and industrial electrical contractor serving Middle Tennessee since 1961.
 
 - **Client:** Amprite Electric
 - **Industry:** Commercial & industrial electrical
@@ -23,14 +23,14 @@ Amprite Electric’s pitch is generational: Nashville’s commercial and industr
 
 Amprite Electric has powered Middle Tennessee since 1961, a family business now three generations deep, licensed and specializing in commercial and industrial electrical work for offices, retail, restaurants, healthcare, schools, manufacturing plants, and logistics facilities, with 24/7 emergency dispatch and specialized services like infrared scanning, arc flash studies, and load studies.
 
-But facility managers and general contractors don’t search “electrician near me.” They search by service and by city: arc flash studies in Franklin, panel upgrades in Brentwood, emergency electrical in Murfreesboro. More than twenty specialized services and dozens of Middle Tennessee cities needed pages built for how those searches actually happen, with verified data underneath so search engines and AI assistants get the real story.
+Facility managers and general contractors may search by service and city: arc flash studies in Franklin, panel upgrades in Brentwood, or emergency electrical in Murfreesboro. More than twenty specialized services and dozens of Middle Tennessee cities needed pages explaining the work and areas, supported by accurate business information.
 
-- Buyers search by service and by city; generic pages rank for neither
+- Generic pages offered less service- and city-specific detail
 - Over twenty specialized services, from panel upgrades to arc flash studies, to represent
 - Commercial clients expect a polished, credible first impression online
 - Niche work like infrared scanning and load studies searched by name, needing its own pages
-- A three-generation reputation that search engines and AI assistants had no data on
-- A 24/7 commercial and industrial focus that a generic site never made clear
+- A three-generation reputation to present clearly on the site
+- A 24/7 commercial and industrial focus to make clear on the site
 
 ## The solution: service pages, city pages, verified proof
 
@@ -38,7 +38,7 @@ We built the site the way Amprite works its territory, which is how we approach 
 
 ### Twenty-plus service pages built for search
 
-A dedicated page for every service, from service panel upgrades, generators, and surge protection through specialized work like infrared scanning, arc flash studies, and load studies, each one answering what a facility manager actually types into Google.
+Dedicated pages explain services from panel upgrades, generators, and surge protection to specialized work like infrared scanning, arc flash studies, and load studies.
 
 ### Forty-one city pages across Middle Tennessee
 
@@ -48,9 +48,9 @@ Dedicated electrician pages for Nashville, Franklin, Brentwood, Murfreesboro, Cl
 
 “Nashville’s commercial and industrial electricians, three generations strong,” the family-since-1961 story, real client testimonials, and the 24/7 emergency dispatch promise, all on page one.
 
-### Verified schema on every page
+### Structured business information
 
-The real business details, founding date, service area, and contact points wired into valid Electrician and LocalBusiness JSON-LD across all 87 pages, so search engines and AI assistants read verified data, not guesses.
+The build included Electrician and LocalBusiness JSON-LD describing the business details, founding date, service area, and contact points. Structured data can help search engines understand a page, but does not guarantee rankings, display, or recommendations.
 
 ## What we built for Middle Tennessee
 
@@ -68,7 +68,7 @@ A page for every service and city, for a three-generation electrical contractor 
 - Turn a referral-and-repeat business into a searchable one
 - Represent every service, panel upgrades to arc flash studies
 - Show up in the Middle Tennessee cities Amprite already serves
-- Make a three-generation reputation visible to Google and AI search
+- Present the three-generation reputation and business details clearly on the site
 - Make the commercial, industrial, and 24/7 focus unmistakable
 - Load fast enough to hold a facility manager’s attention
 
@@ -83,7 +83,7 @@ A page for every service and city, for a three-generation electrical contractor 
 
 ## Built with: engineered to the same standard as the work
 
-A contractor this precise in the field deserves the same standard online: fast, structured, and built so every search engine and AI assistant can find and recommend it.
+A contractor this precise in the field deserves the same standard online: a fast, structured site that presents its services, locations, and history clearly.
 
 > “Thanks for the vote of confidence. Your service techs coordinated our store’s electrical shutdown smoothly across every stakeholder involved.”
 

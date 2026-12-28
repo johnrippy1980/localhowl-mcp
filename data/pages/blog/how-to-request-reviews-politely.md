@@ -8,7 +8,7 @@ Canonical: https://www.localhowl.com/blog/how-to-request-reviews-politely
 
 The customer’s wrapping up. You’ve done solid work. And there’s that moment where you think, “Should I ask them for a review?”
 
-It’s the right time. Everything just went smoothly. But then you second-guess yourself. What if they think I’m being pushy? So you just smile and they walk out the door.
+The work is complete. But then you second-guess yourself. What if they think you’re being pushy? So you just smile and they walk out the door.
 
 Most business owners don’t realize what that moment costs them. Reviews aren’t just nice to have. They shape whether people find you and choose you on Google.
 
@@ -28,15 +28,11 @@ The businesses that keep earning reviews have a system. They ask. They do it con
 
 ## When you should ask
 
-Timing matters way more than what you say.
+Ask soon after a job or appointment, while the experience is fresh. A brief follow-up message can give customers a convenient way to share what happened.
 
-Don’t wait a week. Don’t ask when you randomly think about it. Ask right after they’re done. When the job just finished. When they’re leaving. When they’re about to pull away.
+Ask consistently, not just when you expect a positive review. Make the request optional and give people time to respond.
 
-Why? Because they’re already thinking “that went well.” They’ll give you five minutes. Maybe ten. But a week later? It’s just another task they don’t have time for.
-
-For salons, medical offices and auto shops, ask when they’re checking out or walking out the door. At restaurants, your servers can mention it when they bring the check.
-
-[Research on review recency](https://www.sterlingsky.ca/google-review-recency-ranking/) suggests recent reviews carry more weight than old ones, so asking right away isn’t just better for getting a reply. It’s part of your local SEO, too.
+[Research on review recency](https://www.sterlingsky.ca/google-review-recency-ranking/) explores review timing. Reviews can help customers evaluate a business, but they don’t guarantee rankings.
 
 ## What do you say?
 
@@ -46,25 +42,23 @@ This is where most businesses get it wrong. They either don’t ask at all, or t
 
 A good review request sounds natural. Short. Personal. Not robotic.
 
-Here’s something most people miss: what the customer writes matters as much as whether they leave one. A specific review helps the next customer decide, and it gives Google more context about what you do.
+A review can give the next customer context, but the reviewer decides what to say. Don’t request specific content or hand people keywords to paste in.
 
-“Great job!” is nice. “Quick AC repair in Nashville; honest and affordable” tells the next reader what you did and where.
-
-So invite customers to say what service they received and what made it good, in their own words. Don’t hand them keywords to paste in, and don’t ask only the happy ones. Honest, specific feedback is the goal.
+Try: “Hi [name], thanks for choosing us. If you’d like to share your experience, you can leave an honest review here: [link]. There’s no obligation.”
 
 ## Mistakes people make
 
-**Waiting too long.** A week later is too late. The moment’s gone.
+**Waiting too long.** Follow up while the experience is fresh, but a later request can still be worthwhile.
 
 **Making it complicated.** Don’t make people hunt for your listing. One tap. One scan. That’s what people will do.
 
 **Ignoring bad reviews.** Respond to them. Show people you actually care about fixing things. The next customer reads your reply too.
 
-**Trying to incentivize.** Don’t offer discounts for reviews. Google and Facebook can penalize you for it. It doesn’t work anyway.
+**Trying to incentivize.** Don’t offer payment, discounts or free goods in exchange for Google reviews. Google also prohibits discouraging negative reviews or selectively soliciting positive ones. [See Google’s review policy.](https://support.google.com/business/answer/7400114)
 
 ## What to do right now
 
-Start simple. Make a QR code that links to your Google review page. Put it near your checkout counter. When a customer is leaving, mention it casually.
+Start simple. Make a QR code that links to your Google review page. Put it near your checkout counter. When a customer is leaving, mention it casually. Don’t pressure anyone to write a review on the premises.
 
 Write one short thank-you email. Send it to the customers you served this week.
 
@@ -72,4 +66,4 @@ See what happens.
 
 After that, think about whether you want to automate the whole thing. Local Howl’s [review management](/review-management) handles the timing, the message, and the follow-up. You do your work. We make sure the ask goes out.
 
-More honest reviews give the next customer more reasons to call. That’s the whole point.
+Honest reviews help the next customer make an informed choice. That’s the whole point.

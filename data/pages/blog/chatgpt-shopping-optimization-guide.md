@@ -127,12 +127,15 @@ A lot of brands try to reuse SEO content for AI channels, and that’s fine to a
 
 ## What this means for your business
 
-If you optimize early, you get:
+Clear, current product information helps shoppers evaluate your products, but it does not guarantee a recommendation or qualified traffic.
 
-- An early edge in AI-powered shopping
-- Better alignment with how people ask questions, not just how they type keywords
-- More qualified traffic (AI users often have higher intent)
-- A more resilient strategy as AI becomes a bigger part of commerce
+**Does optimizing product data guarantee a ChatGPT Shopping result?**
+
+No. [OpenAI says s](https://help.openai.com/en/articles/11128490-shopping-with-chatgpt-search) election considers the shopper’s query and context, product metadata and other factors. Not all available products will necessarily be shown.
+
+**Are ChatGPT product results ads?**
+
+No. OpenAI says product results are not ads; ads are separate from those results.
 
 On the flip side, if you ignore this shift, you risk losing visibility even if your Google ranking is solid. AI shopping is becoming a parallel discovery path, and some people may not go to a traditional results page first.
 

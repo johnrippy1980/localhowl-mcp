@@ -23,18 +23,18 @@ Donovan Roofing & Construction handles residential and commercial roofing across
 
 On Google, Donovan Roofing & Construction looks like what it is: a 4.9-star operation with 238 reviews and a slate restoration that took Project of the Year in North Country Slate’s 2025 “Slated for Excellence” awards. On its own domain, it was a stock GoDaddy site-builder page titled “St. Charles Roofing”, hauling 86 images in a 582-kilobyte homepage, with the same headline printed twice on one page, both times reading “COnstruction COmpany”, typo and all.
 
-Under the hood it was worse. The only structured data on the site was a bare LocalBusiness block pointing at a machine-generated GUID domain, carrying an outdated St. Charles address instead of the St. Peters shop, with no rating, no hours, and no services. Fifty URLs in the sitemap, none of them city pages, meant homeowners searching by suburb had nothing to land on, and nothing told Google, or the AI assistants homeowners increasingly ask, that a 4.9-star, 238-review roofer lived here.
+Under the hood it was worse. The only structured data on the site was a bare LocalBusiness block pointing at a machine-generated GUID domain, carrying an outdated St. Charles address instead of the St. Peters shop, with no rating, no hours, and no services. Fifty URLs in the sitemap, none of them city pages, left homeowners searching by suburb without a dedicated city page.
 
 - A stock GoDaddy site-builder template representing a crew that wins national slate awards
 - Homepage still titled “St. Charles Roofing” while the shop operates from St. Peters
 - The same headline duplicated on one page, both reading “COnstruction COmpany”, typo included
 - A 582-kilobyte homepage hauling 86 images in a single load
 - Schema pointing at a machine-generated GUID domain with an outdated address and no rating
-- A 4.9-star, 238-review Google reputation invisible to search engines and AI
+- A 4.9-star, 238-review Google record not reflected in the site’s structured data
 
 ## The solution: service pages, city pages, and a site the crew can edit
 
-We rebuilt the site the way the crew runs its jobs: one team, start to finish, with a page for every service, a page for every community, and every claim verified against the real business.
+For this roofing company website design, we rebuilt the site the way the crew runs its jobs: one team, start to finish, with a page for every service, a page for every community, and every claim verified against the real business.
 
 ### A page for every service
 
@@ -48,9 +48,9 @@ Dedicated landing pages for thirty-two Greater St. Louis communities the crew al
 
 A client-editable WordPress build on WP Engine with a custom theme and widget library, so the team can update projects, photos, and copy themselves, plus a project gallery and an insights section ready to grow with the work.
 
-### Verified proof, readable by machines
+### Structured business information
 
-The real 4.9-star, 238-review Google rating wired into valid, server-rendered RoofingContractor JSON-LD with the correct St. Peters address, plus plain-text versions of its pages for AI tools, so search engines and AI assistants read verified data, not guesses.
+The 4.9-star, 238-review Google rating was included in server-rendered RoofingContractor JSON-LD with the St. Peters address, alongside plain-text versions of the pages. These formats provide structured and readable information, but do not guarantee how search engines or AI tools use or display it.
 
 ## What we built across Greater St. Louis
 
@@ -69,7 +69,7 @@ A page for every service and city, for a St. Peters crew whose slate work won Pr
 - Fix the basics: right city, right address, one consistent identity
 - Represent the full trade: roofing, siding, gutters, storm and insurance work
 - Cover the Greater St. Louis map city by city
-- Make a 4.9-star, 238-review reputation visible to Google and AI search
+- Represent the company’s 4.9-star, 238-review Google record on the website
 - Leave the crew a site they can edit themselves
 
 ### The delivery

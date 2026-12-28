@@ -77,7 +77,7 @@ Use real, relevant photos and clear details that help a customer decide whether 
 | Too vague | Illustrative improved version |
 | “We offer repairs. Contact us.” | “Need help with an air conditioner that is not cooling? See the symptoms our repair service covers and check appointment availability on our service page.” |
 
-This example improves clarity and the next step. It does not represent a client result or promise that changing the wording will improve rankings. Only publish service and availability details that are true for your business.
+This example improves clarity and the next step. It does not represent a client result or promise that changing the wording will improve rankings. Only publish service and availability details that are true for your business. Another illustrative starting point for a roofing project: “We replaced [material] on a [type of home] in [area]. See how we approach [service].” Use an approved photo and link to the relevant service page. Replace brackets with real details and leave out identifying customer information without permission.
 
 ## A practical posting workflow
 

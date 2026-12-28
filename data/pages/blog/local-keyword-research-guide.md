@@ -278,25 +278,19 @@ Open the results for each priority phrase and record the location used for your 
 
 Assign each chosen phrase to an existing page, a page that needs improvement or an appropriate profile field. Several related phrases may belong on one strong service page. Record the current clicks and grid coverage where available, then repeat the same measurements after changes. Keep received inquiries in a separate column so you can assess whether greater visibility is associated with useful business activity.
 
+Illustrative mapping: a roofer serving Huntsville could assign “roof repair Huntsville” and “storm damage roof repair Huntsville” to one repair page if it addresses both needs, with verified details about the work and service area. A question such as “how to spot storm damage” may fit a separate educational guide linked to that service page. Check the actual results and services first; don’t make near-identical city pages just to repeat a location name.
+
 ## What it actually takes to do this yourself
 
 You’ll need several sources of query data, a view of the competition and a place for each priority on your site or profile.
 
-Tools
+ToolsA paid keyword tool, Search Console, profile performance data and a grid tracker to check the competition.
 
-A paid keyword tool, Search Console, profile performance data and a grid tracker to check the competition.
+AccessAuthorized access to the relevant Search Console and Google Business Profile data.
 
-Access
+Know-howUnderstanding search intent, volume estimates and the businesses competing for each query.
 
-Authorized access to the relevant Search Console and Google Business Profile data.
-
-Know-how
-
-Understanding search intent, volume estimates and the businesses competing for each query.
-
-Upkeep
-
-Search habits shift. New services need new research. Review the list a few times a year.
+UpkeepSearch habits shift. New services need new research. Review the list a few times a year.
 
 ## Where owners get stuck
 

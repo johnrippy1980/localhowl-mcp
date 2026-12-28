@@ -58,9 +58,9 @@ See how our [authority building services](/authority-building) help build that t
 
 ## 5. Track what’s working (and what’s not)
 
-Local SEO isn’t “set and forget.” You need to measure which efforts are delivering foot traffic, calls, or online conversions.
+Local SEO isn’t “set and forget.” Track foot traffic, calls, or online conversions alongside your efforts.
 
-Monitoring GBP metrics, citation consistency, review growth, and backlink referrals helps you double down on what works, instead of wasting time and budget on what doesn’t.
+Monitoring GBP metrics, citation consistency, review growth, and backlink referrals can help you spot trends and decide where to investigate further.
 
 Learn how our [tracking and reporting](/tracking-and-reporting) ties SEO to real results.
 
@@ -68,8 +68,20 @@ Learn how our [tracking and reporting](/tracking-and-reporting) ties SEO to real
 
 “Near me” and voice queries make proximity, accurate location details and clearly structured content more important. Our guide to [optimizing for voice search](/blog/optimizing-for-voice-search-capturing-conversational-queries) covers the basics. Underneath it all is good [local keyword research](/keywords): knowing the words your customers actually use.
 
+## Common local SEO questions
+
+### Can a business without a storefront have a Google Business Profile?
+
+Yes. An eligible business that travels to customers can have a service-area profile without a storefront. Google generally calls for one profile for the central location with a designated service area; separate staffed locations may qualify for their own profiles. Check Google’s [Business Profile guidelines](https://support.google.com/business/answer/3038177).
+
+### Do consistent citations guarantee a top local ranking?
+
+No. Consistent business details help customers find reliable information, but they don’t guarantee a top spot. Google says local results are mainly based on relevance, distance and popularity. See Google’s [local ranking guidance](https://support.google.com/business/answer/7091).
+
 ## Local SEO made simple
 
 Local SEO doesn’t have to be overwhelming. Focus on the fundamentals: a polished GBP, clean citations, authentic reviews, and strong local backlinks. Those are the signals your customers notice, too.
+
+Turn these tips into a local SEO strategy: identify the biggest gaps, prioritize one or two fixes, and record a baseline for the metrics that matter to your business. Compare the same metrics over a similar period after changes, noting seasonality and other work. Several changes at once make it harder to attribute results to one action. For context, see our guide to [local ranking factors](https://localhowl.com/local-seo-ranking-factors-relevance-distance-prominence).
 
 Ready to see where you stand? Start with [Local Howl’s free audit](/contact#service=local-seo-audit).

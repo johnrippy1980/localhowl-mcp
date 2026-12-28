@@ -4,7 +4,7 @@
 
 Canonical: https://www.localhowl.com/case-studies/moore-law-center
 
-How we rebuilt Moore Law Center on a credibility-first foundation that finally tells the story of a former judge and prosecutor, structured for local search across Cobb County and metro Atlanta.
+How we rebuilt Moore Law Center’s criminal defense website on a credibility-first foundation that finally tells the story of a former judge and prosecutor, structured for local search across Cobb County and metro Atlanta.
 
 - **Client:** Moore Law Center
 - **Industry:** Criminal defense

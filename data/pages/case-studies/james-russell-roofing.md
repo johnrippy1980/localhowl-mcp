@@ -17,7 +17,7 @@ The new James Russell Roofing & Restorations homepage.
 
 ## The build: a family story, told like one
 
-James Russell Roofing is Jaime and Chris Byram’s family company: more than 500 documented roofing and restoration projects across the [Mid-South](/memphis-seo) since 2018, every one inspected free and quoted honestly. The new site leads with exactly that. “A roof over your family, built by ours” sits over a real completed project, the verified 4.9-star Google rating is in the hero, and every page from storm damage to insurance claims answers the question a homeowner actually typed.
+James Russell Roofing is Jaime and Chris Byram’s family company: more than 500 documented roofing and restoration projects across the [Mid-South](/memphis-seo) since 2018, every one inspected free and quoted honestly. The new site leads with exactly that. “A roof over your family, built by ours” sits over a real completed project, the verified 4.9-star Google rating is in the hero, and the service pages cover topics from storm damage to insurance claims.
 
 ## The challenge: a 4.9-star company with no website at all
 
@@ -28,29 +28,29 @@ Underneath the outage sat years of accumulated mess. Multiple redesigns had left
 - The live site went dark behind a server error; visitors reached an error page, not a roofer
 - A templated, cookie-cutter build the family never felt represented their work
 - More than a hundred historical URLs scattered across old slugs, WordPress trees, and dated permalinks
-- Homeowners search by service and by city; a dark site ranks for neither
+- Homeowners search by service and city; the unavailable site couldn’t serve those visitors
 - A 4.9-star, 138-review Google reputation with no working website to show it
 - Storm and insurance-claim work, their specialty, with no pages answering those searches
 
 ## The solution: service pages, city pages, and a URL rescue
 
-We rebuilt the site the way the crew works the Mid-South: one page per service, one page per city, every claim verified against the real business, and a redirect for every URL the old site ever had.
+We rebuilt the site the way the crew works the Mid-South: one page per service, one page per city, every claim verified against the real business, and roughly ninety redirects for legacy URLs.
 
 ### A page for every service
 
-Dedicated pages spanning the full range (residential and commercial roofing, storm damage, insurance claims, chimney and flashing repair, gutters, skylights, and full home restoration), each one answering exactly what a Mid-South homeowner types into Google.
+Dedicated pages spanning the full range (residential and commercial roofing, storm damage, insurance claims, chimney and flashing repair, gutters, skylights, and full home restoration), each focused on a service Mid-South homeowners may search for.
 
 ### Twenty-one city pages, two states
 
 Dedicated landing pages for Memphis, Germantown, Bartlett, Collierville, Cordova, and the rest of the West Tennessee map, plus Olive Branch and Southaven across the Mississippi line, the exact suburbs the crew already serves.
 
-### A rescue for every old URL
+### A rescue for legacy URLs
 
 Roughly ninety legacy redirects mapping every era of the old site (flat slugs, nested WordPress trees, dated blog permalinks) to the right new page, with 111 of 119 historical URLs verified landing on live pages at launch.
 
-### Verified proof, readable by machines
+### Structured business information
 
-The real 4.9-star, 138-review Google rating wired into valid, server-rendered RoofingContractor JSON-LD sitewide, plus llms.txt, Markdown copies of every page and an AI catalog for AI tools, so search engines and AI assistants read verified data, not guesses.
+The build included the 4.9-star, 138-review Google rating in server-rendered RoofingContractor JSON-LD, plus llms.txt, Markdown copies of each page and an AI catalog. These files present business information, but don’t guarantee how search engines or AI tools use it.
 
 ## What we built for the Mid-South
 
@@ -69,7 +69,7 @@ A page for every service and city, for a family crew with more than 500 document
 - Represent the full range: residential, commercial, storm, and insurance work
 - Cover the Mid-South map, including across the Mississippi line
 - Keep years of accumulated old URLs from dying in search
-- Make a 4.9-star, 138-review reputation visible to Google and AI search
+- Show the 4.9-star, 138-review reputation on the site and in structured data
 - Capture leads and financing applications on the site itself
 
 ### The delivery

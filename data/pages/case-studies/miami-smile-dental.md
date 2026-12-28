@@ -4,7 +4,7 @@
 
 Canonical: https://www.localhowl.com/case-studies/miami-smile-dental
 
-How we designed a boutique, editorial site for a patient-centered Pinecrest dental practice, rebuilt it in WordPress and Elementor so the team can edit every page, and wired it for local, multilingual, and AI search.
+How we designed a boutique dental website for a patient-centered Pinecrest practice, rebuilt it in WordPress and Elementor so the team can edit pages, and added local search and Spanish-language features.
 
 - **Client:** Miami Smile Dental
 - **Industry:** Dentistry
@@ -34,7 +34,7 @@ Miami-metro dental search, meanwhile, is crowded with chains and booking directo
 
 ## The solution: a boutique brand, wired for search
 
-We designed the site as a fully custom concept first, then rebuilt it natively in WordPress so the practice owns every pixel and can edit every page, with a content architecture deep enough to answer any patient question.
+We designed the site as a fully custom concept first, then rebuilt it natively in WordPress so the practice can edit pages, with content covering treatments and common patient questions.
 
 ### Custom design, fully editable
 
@@ -50,7 +50,7 @@ Spanish editions of the homepage and ten primary pages, live with automatic href
 
 ### Verified local schema + live hours
 
-Dentist JSON-LD with the real 4.9-star, 233-review rating, address, geo, and hours, plus an open/closed badge that recomputes in the browser so aggressive page caching never shows stale hours.
+Dentist JSON-LD with the 4.9-star, 233-review rating, address, geo, and hours, plus an open/closed badge computed in the browser to avoid a cached status. The displayed status still depends on the schedule being kept current.
 
 ## Built for patients who do their homework
 
@@ -59,7 +59,7 @@ Dentist JSON-LD with the real 4.9-star, 233-review rating, address, geo, and hou
 - **233** Google reviews
 - **3** languages spoken
 
-A content architecture deep enough to answer any treatment question, in the languages the practice’s patients actually speak. The page count is what we built; the rating and review count describe the practice’s existing Google reputation, which the site’s schema now reports. Neither is a ranking or traffic result.
+The site covers treatments and includes Spanish editions of the homepage and ten primary pages. The page count is what we built; the rating and review count describe the practice’s existing Google reputation, which the site’s schema reports. Neither is a ranking or traffic result.
 
 ## What changed: the assignment vs. the delivery
 
@@ -78,12 +78,12 @@ A content architecture deep enough to answer any treatment question, in the lang
 - 78 pages and a 22-post blog, all live
 - Spanish homepage and ten primary pages with hreflang
 - Real 4.9-star, 233-review rating in Dentist JSON-LD
-- Browser-computed open/closed badge, cache-proof
+- Browser-computed open/closed badge
 - RankMath titles and descriptions on every page
 
-## Built with: engineered for trust in three languages
+## Built with patients in mind
 
-A practice that promises unhurried care needs a site that answers every question before the first call: fast, structured, multilingual, and verified.
+The site helps patients learn about treatments before their first call, with English content and Spanish editions of key pages.
 
 > “Dr. Ali Yazback is one of the most skilled, knowledgeable and ethical dentists I’ve ever met. He truly cares for his patients, very professional and takes his time explaining the treatment plan and is very transparent. I travel a couple of hours just to see him!”
 

@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-12-24T16:33:24.566Z",
+  "checkedAt": "2026-12-28T20:06:35.793Z",
   "generator": "scripts/snapshot.ts",
   "origin": "https://www.localhowl.com",
-  "requests": 119,
+  "requests": 122,
   "counts": {
     "pages": 67,
-    "posts": 13,
+    "posts": 16,
     "case_studies": 27,
-    "total": 107
+    "total": 110
   },
   "skipped": [
     {
@@ -54,11 +54,11 @@
     },
     "pageCount": {
       "ok": true,
-      "detail": "107 -> 107 pages (0.0%, limit 10%)"
+      "detail": "107 -> 110 pages (2.8%, limit 10%)"
     },
     "pagesChanged": {
       "ok": true,
-      "detail": "0 of 107 pages added, removed or changed (0.0%, limit 30%)"
+      "detail": "20 of 107 pages added, removed or changed (18.7%, limit 30%)"
     },
     "removals": {
       "ok": true,
@@ -68,8 +68,8 @@
   "sources": {
     "llmsTxt": {
       "url": "https://www.localhowl.com/llms.txt",
-      "lastModified": "2026-12-11T00:05:33.000Z",
-      "etag": "W/\"6b1b3e4d-6f68\""
+      "lastModified": "2026-12-25T17:25:56.000Z",
+      "etag": "W/\"6b2ea724-72b3\""
     },
     "aiCatalog": {
       "url": "https://www.localhowl.com/.well-known/ai-catalog.json"

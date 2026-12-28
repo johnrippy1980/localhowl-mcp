@@ -30,15 +30,15 @@ Local Howl considers these factors as part of our keyword research process. Read
 
 ## 2. Build FAQ pages that answer real questions
 
-Google usually takes voice answers from content that clearly addresses a user’s question. Adding a well-structured FAQ page to your site improves your chances of being selected as the voice result.
+Answer real customer questions clearly on the relevant page. A useful FAQ can help visitors find details quickly, but no FAQ format guarantees a featured snippet or a spoken answer.
 
 Best practices:
 
 - Format each question clearly (H2 or H3) with a concise answer.
-- Use schema markup (FAQPage) so Google can understand your content.
+- Keep answers accurate and visible to visitors.
 - Include local details like services, locations, and hours.
 
-This also makes your page a stronger candidate for **Position Zero** (the featured snippet at the very top of Google).
+Does FAQ markup guarantee a voice answer? No. [Google stopped showing FAQ rich results](https://developers.google.com/search/updates#faq-deprecation) in Search on May 7, 2026, and markup does not guarantee a spoken answer.
 
 ## 3. Prioritize page speed and mobile responsiveness
 
@@ -56,9 +56,9 @@ See how our [technical SEO](/technical-seo) services improve site speed and usab
 
 Since so many voice searches are local, your website and [Google Business Profile](/google-business-profile-optimization) need strong location signals. That includes:
 
-- Consistent NAP (name, address, phone) data across all directories.
-- City- and neighborhood-specific landing pages.
-- Local schema markup with geo-coordinates.
+- Accurate business and contact details on your site and relevant listings, following profile rules for address visibility.
+- Useful, distinct location pages for areas you actually serve.
+- Relevant structured data that matches visible business facts, where appropriate.
 
 Explore our [end-to-end local SEO services](/services-overview).
 

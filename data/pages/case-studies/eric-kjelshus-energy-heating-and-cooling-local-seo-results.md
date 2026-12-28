@@ -4,7 +4,7 @@
 
 Canonical: https://www.localhowl.com/case-studies/eric-kjelshus-energy-heating-and-cooling-local-seo-results
 
-Eric Kjelshus Energy Heating And Cooling now shows up across much more of a 10-mile area around Greenwood, Missouri when people search for an energy audit. The everyday HVAC searches did not move the same way, and we say so below.
+In the August 2026 scan, Eric Kjelshus Energy Heating And Cooling appeared in the top 20 at more sampled points around Greenwood, Missouri for “energy audit near me” than in March. Everyday HVAC searches did not move the same way, as shown below.
 
 **March 5 to August 31, 2026. Greenwood, Missouri. 9×9 Local Falcon grid, 10-mile radius.**
 
@@ -23,7 +23,7 @@ Sampled map visibility on two scan dates, not leads, calls or jobs.
 
 ## What we did
 
-Our dashboard records two kinds of ongoing Google Business Profile work for this account:
+For this HVAC SEO campaign, our dashboard records two kinds of ongoing Google Business Profile work:
 
 - **79 Google posts** published through the Local Howl dashboard between April 1 and August 10, 2026. This counts only posts our system matched to drafts we published, so it is a floor, not a total.
 - **25 review replies** published between March 2 and August 31, 2026.
@@ -67,7 +67,7 @@ The broad searches most homeowners type were flat or slightly worse over the sam
 
 Google profile activity did not grow either. Comparing March to September 2026 with March to September 2025, Google reported 3,057 profile views against 3,163 (down 3.4%), 103 calls against 123, and 170 website clicks against 177. Source: Google Business Profile performance data in our dashboard.
 
-The honest summary: Kjelshus gained ground on its specialty services, energy audits most of all, and has not yet gained on the competitive “near me” HVAC searches.
+Across these scans, Kjelshus gained ground on specialty services, especially energy audits, while the competitive “near me” HVAC searches were flat or slightly worse overall.
 
 ## Measurement notes
 

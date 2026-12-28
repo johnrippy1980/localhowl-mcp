@@ -67,9 +67,21 @@
     "title": "Blog",
     "description": "Practical Local Howl articles on Google Maps SEO, local ranking factors, Business Profiles, reviews, AI search, and winning more nearby customers.",
     "lastModified": "2026-10-23T20:15:07.000Z",
-    "sha256": "1b2d021d52c0fd59dd570e6f60ca28d287f98d5a889cdc3109f49d93406c2346",
-    "bytes": 5512,
+    "sha256": "7ffaebabef2fe0184e3ebd27aeaf899b052b0738f7367675383297c48f9d3bab",
+    "bytes": 6459,
     "file": "blog.md"
+  },
+  {
+    "id": "/blog/business-not-showing-on-google-maps",
+    "url": "https://www.localhowl.com/blog/business-not-showing-on-google-maps",
+    "markdownUrl": "https://www.localhowl.com/blog/business-not-showing-on-google-maps.md",
+    "section": "posts",
+    "title": "Why Is My Business Not Showing on Google Maps? A Diagnostic Checklist",
+    "description": "Is your profile missing or just hard to find? Use this checklist to check access, verification, eligibility and local visibility before making changes.",
+    "lastModified": "2026-12-25T17:20:57.000Z",
+    "sha256": "850613a892f7b36eb1c0c574e2924d38a656a312242cdd1fd302626367799988",
+    "bytes": 4285,
+    "file": "blog/business-not-showing-on-google-maps.md"
   },
   {
     "id": "/blog/chatgpt-business-hub",
@@ -90,9 +102,9 @@
     "section": "posts",
     "title": "ChatGPT Shopping Is Here: Here’s How Brands Can Prepare",
     "description": "How ChatGPT Shopping and Google’s AI shopping tools change ecommerce, and how to prepare your products, reviews and site for AI-driven product results.",
-    "lastModified": "2026-11-19T01:05:55.000Z",
-    "sha256": "34d3eedf678586096c4fe1e4d2a9539001938d92b1eef33f160500c96876a2e3",
-    "bytes": 10639,
+    "lastModified": "2026-12-25T16:47:03.000Z",
+    "sha256": "32fe759625b5c9fd6baeff6461751817ec357d2fb3b7de62c3235ffc3b338dd0",
+    "bytes": 10927,
     "file": "blog/chatgpt-shopping-optimization-guide.md"
   },
   {
@@ -114,9 +126,9 @@
     "section": "posts",
     "title": "Essential Local SEO Tips for Small Businesses",
     "description": "Local SEO tips for small businesses: optimize your Google Business Profile, fix citations, earn genuine reviews, and build local links to get found.",
-    "lastModified": "2026-11-19T01:05:57.000Z",
-    "sha256": "9b96833dfad02a5ea15bf3e1d90a551b41028a7c79f4351af67d6db31bb0511f",
-    "bytes": 6026,
+    "lastModified": "2026-12-25T17:24:57.000Z",
+    "sha256": "7749d4d5b9fa46592c03834b24ce1739bef6835452790edac988bd8cf819567b",
+    "bytes": 7271,
     "file": "blog/essential-local-seo-tips-for-small-businesses.md"
   },
   {
@@ -132,15 +144,27 @@
     "file": "blog/google-business-profile-booking-links.md"
   },
   {
+    "id": "/blog/how-to-choose-a-local-seo-company-for-your-business",
+    "url": "https://www.localhowl.com/blog/how-to-choose-a-local-seo-company-for-your-business",
+    "markdownUrl": "https://www.localhowl.com/blog/how-to-choose-a-local-seo-company-for-your-business.md",
+    "section": "posts",
+    "title": "How to Choose a Local SEO Company for Your Business",
+    "description": "Compare local SEO providers on their plans, evidence, reporting, account ownership and contract terms—without relying on ranking guarantees.",
+    "lastModified": "2026-12-25T16:42:21.000Z",
+    "sha256": "8b912e3f0b0feddfaa45329b6e4aa3f368332efdd057a9fe5c76ef6a85f03904",
+    "bytes": 5173,
+    "file": "blog/how-to-choose-a-local-seo-company-for-your-business.md"
+  },
+  {
     "id": "/blog/how-to-request-reviews-politely",
     "url": "https://www.localhowl.com/blog/how-to-request-reviews-politely",
     "markdownUrl": "https://www.localhowl.com/blog/how-to-request-reviews-politely.md",
     "section": "posts",
     "title": "How to Request Reviews Politely",
     "description": "How to ask customers for reviews without sounding pushy: the right moment to ask, what to say, and the common mistakes that cost you honest feedback.",
-    "lastModified": "2026-10-24T03:51:03.000Z",
-    "sha256": "436314db1b134674f77e357d331f27621069c90f963ba8dfbe36a4b941b94748",
-    "bytes": 4926,
+    "lastModified": "2026-12-25T16:29:34.000Z",
+    "sha256": "b2f638648337e54205651481a9d1eb3c3947f607fa993015ee98e658820858d1",
+    "bytes": 4550,
     "file": "blog/how-to-request-reviews-politely.md"
   },
   {
@@ -162,10 +186,22 @@
     "section": "posts",
     "title": "Local Keyword Research Guide: How to Find and Use Local SEO Keywords for Business Growth",
     "description": "How to find and use local SEO keywords: explicit and implicit local intent, a step-by-step research process, the best tools, and how to measure success.",
-    "lastModified": "2026-12-03T15:54:28.000Z",
-    "sha256": "0d2c89196caaa24ab5f31ee39f9bc52ce3d489c4a91c935965f2554b1498a47c",
-    "bytes": 29536,
+    "lastModified": "2026-12-25T17:25:56.000Z",
+    "sha256": "a5a1467416076fbdbc877cc1f4bb7cfaf8704150153f6e0c8cd3e2b12c70f7b9",
+    "bytes": 30001,
     "file": "blog/local-keyword-research-guide.md"
+  },
+  {
+    "id": "/blog/local-search-engine-marketing",
+    "url": "https://www.localhowl.com/blog/local-search-engine-marketing",
+    "markdownUrl": "https://www.localhowl.com/blog/local-search-engine-marketing.md",
+    "section": "posts",
+    "title": "Local Search Engine Marketing: A Practical Plan for SEO and Search Ads",
+    "description": "Coordinate local SEO and search ads around the services, areas and qualified inquiries that matter to your business.",
+    "lastModified": "2026-12-25T16:52:06.000Z",
+    "sha256": "c50568672e71e4cb6f49ac128762b978319710be90157ab50dfc706d2c8ad495",
+    "bytes": 5408,
+    "file": "blog/local-search-engine-marketing.md"
   },
   {
     "id": "/blog/local-seo-for-home-services-ranking-factors",
@@ -174,7 +210,7 @@
     "section": "posts",
     "title": "Local SEO for Home Services: Ranking Factors",
     "description": "Local SEO ranking factors for home-service businesses: review Google Maps visibility, service pages, citations and reviews with a practical action plan.",
-    "lastModified": "2026-11-19T01:05:53.000Z",
+    "lastModified": "2026-12-25T15:55:26.000Z",
     "sha256": "5b79b390d5ae9f2a00f331870d7e93028ac3a362e3426caf50938672bb11c846",
     "bytes": 27197,
     "file": "blog/local-seo-for-home-services-ranking-factors.md"
@@ -210,9 +246,9 @@
     "section": "posts",
     "title": "Optimizing for Voice Search: Capturing Conversational Queries",
     "description": "Optimize your local business for voice search with natural-language content, conversational keyword research, FAQs, and fast, mobile-friendly pages.",
-    "lastModified": "2026-10-20T19:29:46.000Z",
-    "sha256": "fa3d7243a2f9eeba45d8eea45c561b3130c38111ad237f667d6b0e86733cb379",
-    "bytes": 5218,
+    "lastModified": "2026-12-25T16:45:15.000Z",
+    "sha256": "c6937caf61d46269840e28822bdc02d7959950ca1f07cfa7268cb59351036bd7",
+    "bytes": 5393,
     "file": "blog/optimizing-for-voice-search-capturing-conversational-queries.md"
   },
   {
@@ -306,9 +342,9 @@
     "section": "case_studies",
     "title": "Amprite Electric",
     "description": "How Local Howl built Amprite Electric an 87-page custom website with 20+ service pages and 41 city pages for a Nashville commercial electrician since 1961.",
-    "lastModified": "2026-10-26T13:54:18.000Z",
-    "sha256": "aaf2822284050d4da5ec13edfff1d9d2c4760c9a2b31a3c05229584d1b78e737",
-    "bytes": 6123,
+    "lastModified": "2026-12-25T16:34:08.000Z",
+    "sha256": "21a4c7ce03846c6e528f3215cef0ef8e99ac6678dcba38a6bb9d25a57790c41f",
+    "bytes": 5907,
     "file": "case-studies/amprite-electric.md"
   },
   {
@@ -330,9 +366,9 @@
     "section": "case_studies",
     "title": "Bryan Lawn Care",
     "description": "How Local Howl built Bryan Lawn Care a fast 26-page website with 14 service pages and neighborhood pages for a family-run Nashville lawn crew since 2001.",
-    "lastModified": "2026-10-26T13:54:18.000Z",
-    "sha256": "24d87c11582cf4a43705f7716a39ac958c6557fcdd7c434a7eed0049886d4541",
-    "bytes": 6939,
+    "lastModified": "2026-12-25T16:31:09.000Z",
+    "sha256": "156816003b7b17fc17b4ce5c1fc20f81f12c55cfa8b1a8719dd655dd037bdaa6",
+    "bytes": 6914,
     "file": "case-studies/bryan-lawn-care.md"
   },
   {
@@ -378,9 +414,9 @@
     "section": "case_studies",
     "title": "Donovan Roofing & Construction",
     "description": "How Local Howl replaced Donovan Roofing’s GoDaddy page with a 90-page editable WordPress site, 32 St. Louis city pages and corrected RoofingContractor schema.",
-    "lastModified": "2026-10-26T13:54:18.000Z",
-    "sha256": "9e422f81a0f1804cbade0a8bc63551df418caa57ba1ec99a60920c8ae423c289",
-    "bytes": 6884,
+    "lastModified": "2026-12-25T16:22:36.000Z",
+    "sha256": "8baff739ff6ae74980e136043cc1328c30e9a21f822b22cdcf789926c3f2965c",
+    "bytes": 6854,
     "file": "case-studies/donovan-roofing.md"
   },
   {
@@ -390,9 +426,9 @@
     "section": "case_studies",
     "title": "Eric Kjelshus Energy Heating And Cooling",
     "description": "Matched Local Falcon grids for a Greenwood, MO HVAC contractor: energy audit map coverage grew from 20 to 60 of 81 points in 2026. Core searches stayed flat.",
-    "lastModified": "2026-11-19T01:05:36.000Z",
-    "sha256": "beddc3b12bbe58b8fdd4b7dd736e004eb00560773394ff11219cb469a93f348d",
-    "bytes": 7015,
+    "lastModified": "2026-12-25T16:27:49.000Z",
+    "sha256": "b161fde89dfef115b0b6c8c29f21083a167b1971c7987f1e9b4ebe01777803e8",
+    "bytes": 7057,
     "file": "case-studies/eric-kjelshus-energy-heating-and-cooling-local-seo-results.md"
   },
   {
@@ -426,9 +462,9 @@
     "section": "case_studies",
     "title": "Green Lawn Fertilizing",
     "description": "How Local Howl rebuilt Green Lawn Fertilizing a custom 83-page website with service pages, 44 city and area pages and verified schema for Rockwall and DFW.",
-    "lastModified": "2026-10-26T13:54:19.000Z",
-    "sha256": "fb2a112cb9ea939e9e78b61082c51d40ad050ebdf83246fb62d8dcadfe825ab6",
-    "bytes": 7668,
+    "lastModified": "2026-12-25T16:32:40.000Z",
+    "sha256": "a1546274cf9e3d52a097714c7a23b69c95df429d2b4413de775446dd28af4b65",
+    "bytes": 7550,
     "file": "case-studies/green-lawn-fertilizing.md"
   },
   {
@@ -450,9 +486,9 @@
     "section": "case_studies",
     "title": "Hearthstone Pools",
     "description": "How Local Howl moved Hearthstone Luxury Pool + Outdoors off a dated WordPress template onto a fast, AI-ready custom site for the Atlanta metro.",
-    "lastModified": "2026-10-26T13:54:19.000Z",
-    "sha256": "a8ac1cd5d64476c206e51a620f664dc9bbc325b87ecea4bebee5cd591dfe1552",
-    "bytes": 6392,
+    "lastModified": "2026-12-25T16:36:07.000Z",
+    "sha256": "313f0b6199907ead3fde63b48fe7a023e0ae4acdf16263001ce368f89bb56b2a",
+    "bytes": 6365,
     "file": "case-studies/hsl-pools.md"
   },
   {
@@ -474,9 +510,9 @@
     "section": "case_studies",
     "title": "James Russell Roofing & Restorations",
     "description": "How Local Howl replaced James Russell Roofing’s dark website with a custom 69-page build, 21 Mid-South city pages and redirects for its old URLs in Memphis.",
-    "lastModified": "2026-10-26T13:54:20.000Z",
-    "sha256": "9600c616b38d5385a9c4c44475370f20529c7178711e2db443dffbc0d0fe03ba",
-    "bytes": 6572,
+    "lastModified": "2026-12-25T16:26:35.000Z",
+    "sha256": "4edc91a1413b4deed53129f22577efb044787421da0f342c24903debe8b17504",
+    "bytes": 6556,
     "file": "case-studies/james-russell-roofing.md"
   },
   {
@@ -498,9 +534,9 @@
     "section": "case_studies",
     "title": "Miami Smile Dental",
     "description": "How Local Howl built Miami Smile Dental, a Pinecrest dental practice, a multilingual WordPress site with 78 pages, a 22-post blog and Dentist schema.",
-    "lastModified": "2026-10-26T13:54:21.000Z",
-    "sha256": "eeb47f3dd84a779fa1040b645d522dcee645e23e0906f6b0e5f78807cfcc974f",
-    "bytes": 5535,
+    "lastModified": "2026-12-25T16:37:51.000Z",
+    "sha256": "b9397c1821b8f5d6bd5b4e835d1e764acab1ea13db4374687ca74d140b9ba40e",
+    "bytes": 5426,
     "file": "case-studies/miami-smile-dental.md"
   },
   {
@@ -510,9 +546,9 @@
     "section": "case_studies",
     "title": "Moore Law Center",
     "description": "How Local Howl rebuilt Moore Law Center’s site around a former judge and prosecutor, with attorney bios, county pages and criminal-defense practice-area pages.",
-    "lastModified": "2026-10-26T13:54:21.000Z",
-    "sha256": "4deb830393113532c3c2332de2d63aee8dc53c1af8107be057de0437da4f51b4",
-    "bytes": 5699,
+    "lastModified": "2026-12-25T16:38:39.000Z",
+    "sha256": "3e1c4c6b1fea56a837f8aca2b1bfbae609e7781b2d560be69495816ef2f1d930",
+    "bytes": 5728,
     "file": "case-studies/moore-law-center.md"
   },
   {
@@ -594,9 +630,9 @@
     "section": "case_studies",
     "title": "The Spine Works",
     "description": "How Local Howl rebranded Stronghold Health into The Spine Works and built Dr. Zack Farmer a custom chiropractic site with condition pages and online booking.",
-    "lastModified": "2026-10-26T13:54:21.000Z",
-    "sha256": "9b1146d909489e42ca5f6f1fab70ade4558015cc493d1f001317a4b0a553e856",
-    "bytes": 5105,
+    "lastModified": "2026-12-25T16:34:57.000Z",
+    "sha256": "00336c5b4b68848d7ad41f687e3204b68c69c05ebaef0de25058543441a32c57",
+    "bytes": 5106,
     "file": "case-studies/the-spine-works.md"
   },
   {
@@ -798,9 +834,9 @@
     "section": "pages",
     "title": "How to Create Useful Google Business Profile Posts",
     "description": "How to write Google Business Profile posts that help customers, and what at least 167 posts for three clients did and did not change in our records.",
-    "lastModified": "2026-11-19T13:18:36.000Z",
-    "sha256": "82016d159a277aaefd113f6c7b6b5dcccf8591802d9f1283bc85f0ddd08b5989",
-    "bytes": 19193,
+    "lastModified": "2026-12-25T16:20:39.000Z",
+    "sha256": "178d577ede6bce673396e4cf80a526767de8992be64ccddb25eeb5dd6bded02d",
+    "bytes": 19506,
     "file": "google-business-posts-local-seo.md"
   },
   {
@@ -1074,7 +1110,7 @@
     "section": "pages",
     "title": "Privacy Policy",
     "description": "How Local Howl collects, uses, shares, and protects information from visitors to localhowl.com, including cookies, analytics, and your choices.",
-    "lastModified": "2026-11-30T02:03:03.000Z",
+    "lastModified": "2026-12-22T22:40:54.000Z",
     "sha256": "0759dc1dd687fbdeb8bf52ebb4196344c8b0d4d590f4941aecc5961884b70b63",
     "bytes": 10121,
     "file": "privacypolicy.md"

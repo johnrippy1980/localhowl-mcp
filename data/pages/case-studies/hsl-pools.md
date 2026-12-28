@@ -4,7 +4,7 @@
 
 Canonical: https://www.localhowl.com/case-studies/hsl-pools
 
-How we moved Hearthstone off an aging WordPress template onto a fast, AI-ready custom site that finally reads like the high-end backyards Brad Renken designs.
+How we moved Hearthstone from an aging WordPress template to a fast custom pool builder website that reflects the high-end backyards Brad Renken designs.
 
 - **Client:** Hearthstone Pools
 - **Industry:** Luxury pool builder
@@ -17,13 +17,13 @@ The new Hearthstone Luxury Pool + Outdoors homepage.
 
 ## The build: a site as considered as the backyards
 
-Hearthstone designs custom pools and full outdoor-living environments for the Atlanta metro, led by a builder with an architectural background. We rebuilt the website to match that craft: a clean, custom site with a luxury feel, real project storytelling, and a foundation engineered to show up across Google and AI search.
+Hearthstone designs custom pools and full outdoor-living environments for the Atlanta metro, led by a builder with an architectural background. We rebuilt the website to match that craft: a clean, custom site with a luxury feel, real project storytelling, and a foundation for local search.
 
 ## The challenge: high-end work on a generic template
 
 Hearthstone has built luxury pools and outdoor living spaces since 2009, with an APSP award to show for it and an owner whose architectural background drives hand-drawn concepts and photo-realistic 3D renderings. The work is genuinely high-end. The old website was not. It ran on a dated WordPress and Elementor template under a different brand name, with keyword-stuffed copy that read more like a generic contractor than a design studio.
 
-To win design-minded buyers across [Marietta](/marietta-seo), East Cobb, and the wider Atlanta metro, Hearthstone needed a site that felt as premium as its renderings: fast, clean, and structured so both Google and AI assistants could find and recommend it.
+To win design-minded buyers across [Marietta](/marietta-seo), East Cobb, and the wider Atlanta metro, Hearthstone needed a site that felt as premium as its renderings: fast, clean, and clear about its services and locations.
 
 - Aging WordPress and Elementor template, slow and dated
 - Old “Hearthstone Environments” brand name, not the current identity
@@ -50,11 +50,11 @@ Dedicated coverage for luxury pools, pool renovations, outdoor kitchens, decks a
 
 Service-area coverage for Marietta, East Cobb, Roswell, Alpharetta, Sandy Springs, Smyrna, Kennesaw, Acworth, Woodstock, Dallas, and Atlanta, targeting how affluent homeowners actually search for a pool builder near them.
 
-### AI-ready architecture
+### Structured business information
 
-Built as a fast custom site with structured data and a dedicated llms.txt file, so Google, ChatGPT, and other assistants can read Hearthstone’s services and service area and recommend the firm accurately.
+Built as a fast custom site with structured data and a dedicated llms.txt file describing Hearthstone’s services and service area. These features do not guarantee search rankings or AI recommendations.
 
-## The results: ranking across the metro
+## 2026 map scan observations
 
 - **6th** of 100 businesses by Share of Local Voice, Luxury Pool Builder Near Me (June 22, 2026)
 - **7.5-7.9** average map rank, Custom Pool Builder Marietta (three scans, June 22, 2026)
@@ -63,7 +63,7 @@ Built as a fast custom site with structured data and a dedicated llms.txt file, 
 
 Both rank figures come from Local Falcon scans on a 15×15 grid with a 15-mile radius across the Atlanta metro, run June 22, 2026. The 6th is Hearthstone’s place among the 100 businesses in that scan, ordered by Share of Local Voice (SoLV, the share of grid points where a business shows in the top three; Hearthstone’s was 13.3%), not an average rank: its average rank where found for that phrase was 8.0 to 8.1 that day.
 
-Tracked with the same settings since: Custom Pool Builder Marietta moved from a 10.4 average rank and 1.8% SoLV on May 4, 2026 to 6.1 and 4.4% on October 19, 2026. Luxury Pool Builder Near Me held roughly steady, from 6.8 and 14.7% on January 26, 2026 to 7.5 and 13.3% on October 19, 2026. Source: Local Falcon grid scans, dated as shown; sampled visibility, not leads. The other two figures count what we built.
+Tracked with the same settings since: Custom Pool Builder Marietta moved from a 10.4 average rank and 1.8% SoLV on May 4, 2026 to 6.1 and 4.4% on October 19, 2026. Luxury Pool Builder Near Me held roughly steady, from 6.8 and 14.7% on January 26, 2026 to 7.5 and 13.3% on October 19, 2026. Source: Local Falcon grid scans, dated as shown; sampled visibility, not leads. The other two figures count what we built. The scans do not establish the website’s effect on map rankings.
 
 ## What changed: before Local Howl vs. after
 
@@ -85,9 +85,9 @@ Tracked with the same settings since: Custom Pool Builder Marietta moved from a 
 - 11 Atlanta-metro cities covered
 - Structured data plus llms.txt for AI search
 
-## Built with: engineered for local and AI search
+## Built with: a foundation for local search
 
-A luxury builder needs a site that loads fast and reads premium. Custom, structured, and built so every search engine and AI assistant can find and recommend it.
+A luxury pool builder needs a site that loads fast and reads premium. This custom site presents Hearthstone’s services and service areas clearly.
 
 > “Brad is a creative genius. He transformed our backyard into a sanctuary we never want to leave. The design, the craftsmanship, the attention to detail, all of it exceeded what we imagined.”
 

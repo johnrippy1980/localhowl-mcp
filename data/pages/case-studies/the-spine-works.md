@@ -4,7 +4,7 @@
 
 Canonical: https://www.localhowl.com/case-studies/the-spine-works
 
-How we rebranded Stronghold Health into The Spine Works and built a site that reflects Dr. Zack Farmer’s diagnostic-first approach to chiropractic care.
+For The Spine Works, we rebranded Stronghold Health and created a chiropractic website design that reflects Dr. Zack Farmer’s diagnostic-first approach to care.
 
 - **Client:** The Spine Works
 - **Industry:** Chiropractic
@@ -52,7 +52,7 @@ Every stock photo replaced with real images of Dr. Farmer treating actual patien
 
 ### Conversion architecture
 
-Clean flat navigation, prominent phone number, Jane App booking integration, Google review social proof on every page. A 30-second path from landing to booked appointment.
+Clean, flat navigation, a prominent phone number, Jane App booking integration, and Google review social proof on every page support a clear path to an appointment.
 
 ## The practice, by the numbers
 
