@@ -54,4 +54,4 @@ Compare the answers side by side. Choose the team whose plan, evidence, communic
 
 [Google Business Profile: How to improve your local ranking](https://support.google.com/business/answer/7091)
 
-[Local Howl: SEO for home service businesses](https://localhowl.com/home-services-seo/)
+[Local Howl: SEO for home service businesses](https://www.localhowl.com/home-services-seo)

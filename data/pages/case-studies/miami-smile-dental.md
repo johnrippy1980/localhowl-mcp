@@ -99,3 +99,21 @@ Local Howl Build · WordPress · Elementor · WP Engine · RankMath SEO · Polyl
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## DENTAL WEBSITE questions.
+
+### What makes a good dental practice website design?
+
+Good dental practice website design tells the practice’s own story and gives patients real pages for the treatments they search by name. For this Pinecrest practice, that meant a calm, editorial layout that reads like a boutique studio, not a dental chain. We launched 78 pages and a 22-post blog covering treatments and the questions patients actually search, each URL with its own Rank Math title and meta description.
+
+### Can a custom dental website design be edited without a developer?
+
+Yes, if it is built on a platform the practice can edit itself. We designed this site as a fully custom concept first, then rebuilt it natively in WordPress and Elementor on WP Engine. The practice gets a one-of-a-kind look it can maintain without a developer.
+
+### Should a dental office website have Spanish pages?
+
+Yes, if the practice serves Spanish-speaking patients. This practice serves patients in English, Spanish and French, a patient base that searches in all three, so we added Spanish editions of the homepage and ten primary pages. They are live with automatic hreflang via Polylang, which tells search engines which language each version is in.
+
+### What schema markup should a dental website use?
+
+A dental website should use Dentist schema in JSON-LD to hand the practice’s verified details to search engines and AI assistants. On this site, it carries the 4.9-star, 233-review Google rating plus the address, geo coordinates and hours. That rating and review count describe the practice’s existing Google reputation; neither is a ranking or traffic result.

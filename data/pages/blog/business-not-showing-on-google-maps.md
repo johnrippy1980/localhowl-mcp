@@ -42,6 +42,6 @@ For a profile that is visible but weak on service searches, review the profile a
 
 [Google: Service-area business guidance](https://support.google.com/business/answer/3038177)
 
-[Local Howl: Google Business Profile optimization checklist](https://localhowl.com/build-and-optimize-google-business-profile)
+[Local Howl: Google Business Profile optimization checklist](https://www.localhowl.com/build-and-optimize-google-business-profile)
 
-[Local Howl: Google Maps SEO services](https://localhowl.com/google-maps-seo-services-home-services)
+[Local Howl: Google Maps SEO services](https://www.localhowl.com/google-maps-seo-services-home-services)

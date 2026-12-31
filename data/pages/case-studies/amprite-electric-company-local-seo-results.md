@@ -75,3 +75,21 @@ Rankings depend on where the searcher stands, on competitors and on Google, not 
 ## See where your business shows up
 
 [Request a free local SEO audit](/contact#service=local-seo-audit), or browse [more client case studies](/case-studies).
+
+## ELECTRICIAN SEO questions.
+
+### How long does it take for electrician local SEO to work?
+
+There is no set timeline. For this Nashville electrician, our first scan was May 21, 2026, and the main change on “industrial electrician nashville” came between the August 10 and September 8 scans, when average total rank went from 12.06 to 8.70 (lower is better). Four scans from September 8 to October 5 all landed between 8.58 and 8.74, so the new position held for about a month.
+
+### What does local SEO for electricians involve?
+
+For this business, it meant a new website with dedicated service and city pages, plus replies to its Google reviews. We published 16 review replies between July 13 and October 5, 2026, and tracked four Nashville electrician searches on matched Local Falcon grids from May to October 2026. These ran as one campaign, so we cannot say how much of the ranking change came from the website, the reviews or anything else.
+
+### Does local SEO for electrical contractors get you into the Google Maps top three?
+
+Not necessarily. On October 5, 2026, this business was in the top three at one point of 81 for each of the four searches we tracked, even though it appeared in the top 20 at 80 of 81 points for “industrial electrician nashville”. On that search, top-three share peaked at 8.64% on September 8. Moving from page-two positions toward the middle of the map results is progress, but it is not the top three.
+
+### Will better map rankings bring an electrician more calls?
+
+Not automatically: map rankings and calls are separate measures. For this business, Google profile calls from June to September rose from 48 in 2025 to 62 in 2026 (up 29.2%), and profile views from 2,153 to 3,565, while website clicks fell from 178 to 169. These are interactions from small totals, not qualified leads or signed jobs, and a few calls either way moves the percentage a lot.

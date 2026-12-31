@@ -27,7 +27,7 @@ To optimize your GBP:
 - Add real photos regularly
 - Post updates consistently to show activity and relevance
 
-See our full guide to [building and optimizing a Google Business Profile](/build-and-optimize-google-business-profile), or our [GBP optimization services](/google-business-profile-optimization).
+See our full guide to [building and optimizing a Google Business Profile](/build-and-optimize-google-business-profile), or our [GBP optimization services](/google-business-profile-optimization). If the profile doesn’t appear on Google Maps at all, start with our checklist for [a business that isn’t showing on Google Maps](/blog/business-not-showing-on-google-maps).
 
 ## 2. Secure and clean up your citations
 
@@ -78,10 +78,18 @@ Yes. An eligible business that travels to customers can have a service-area prof
 
 No. Consistent business details help customers find reliable information, but they don’t guarantee a top spot. Google says local results are mainly based on relevance, distance and popularity. See Google’s [local ranking guidance](https://support.google.com/business/answer/7091).
 
+### What local SEO tip should a small business start with?
+
+Start with your Google Business Profile, since it is often the first impression, even before your website. Choose the correct primary and secondary categories, describe the services you actually offer, add real photos regularly and post updates consistently. Then clean up your citations and keep earning genuine, detailed reviews.
+
+### How do I know if local SEO changes are working?
+
+Record a baseline for the metrics that matter to your business before you change anything, then compare the same metrics over a similar period afterward, noting seasonality and other work. Make one or two fixes at a time, because several changes at once make it harder to tell which one moved the results.
+
 ## Local SEO made simple
 
 Local SEO doesn’t have to be overwhelming. Focus on the fundamentals: a polished GBP, clean citations, authentic reviews, and strong local backlinks. Those are the signals your customers notice, too.
 
-Turn these tips into a local SEO strategy: identify the biggest gaps, prioritize one or two fixes, and record a baseline for the metrics that matter to your business. Compare the same metrics over a similar period after changes, noting seasonality and other work. Several changes at once make it harder to attribute results to one action. For context, see our guide to [local ranking factors](https://localhowl.com/local-seo-ranking-factors-relevance-distance-prominence).
+Turn these tips into a local SEO strategy: identify the biggest gaps, prioritize one or two fixes, and record a baseline for the metrics that matter to your business. Compare the same metrics over a similar period after changes, noting seasonality and other work. Several changes at once make it harder to attribute results to one action. For context, see our guide to [local ranking factors](/local-seo-ranking-factors-relevance-distance-prominence).
 
 Ready to see where you stand? Start with [Local Howl’s free audit](/contact#service=local-seo-audit).

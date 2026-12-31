@@ -326,7 +326,7 @@
                 "googleBusinessProfile": "https://www.google.com/maps?cid=9171390678750910385"
             },
             "version": "1.31.0",
-            "updatedAt": "2026-12-28T19:59:41Z"
+            "updatedAt": "2026-12-31T17:10:18Z"
         },
         {
             "identifier": "urn:air:www.localhowl.com:content:local-howl-site-guide",
@@ -343,7 +343,7 @@
                 "read the Local Howl website in a machine-readable format"
             ],
             "version": "1.31.0",
-            "updatedAt": "2026-12-28T19:59:41Z"
+            "updatedAt": "2026-12-31T17:10:18Z"
         },
         {
             "identifier": "urn:air:www.localhowl.com:website:mcp",

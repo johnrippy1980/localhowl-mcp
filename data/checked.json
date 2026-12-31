@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-28T20:06:35.793Z",
+  "checkedAt": "2026-12-31T17:16:42.150Z",
   "generator": "scripts/snapshot.ts",
   "origin": "https://www.localhowl.com",
   "requests": 122,
@@ -54,11 +54,11 @@
     },
     "pageCount": {
       "ok": true,
-      "detail": "107 -> 110 pages (2.8%, limit 10%)"
+      "detail": "110 -> 110 pages (0.0%, limit 10%)"
     },
     "pagesChanged": {
       "ok": true,
-      "detail": "20 of 107 pages added, removed or changed (18.7%, limit 30%)"
+      "detail": "18 of 110 pages added, removed or changed (16.4%, limit 30%)"
     },
     "removals": {
       "ok": true,

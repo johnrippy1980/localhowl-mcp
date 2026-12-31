@@ -80,3 +80,21 @@ The main energy audit comparison runs from March 5 to August 31, 2026. The July 
 ## See where your business shows up
 
 [Request a free local SEO audit](/contact#service=local-seo-audit) to see your own map coverage, or browse [more client case studies](/case-studies).
+
+## HVAC SEO questions.
+
+### How long does HVAC SEO take to show results?
+
+It varies, but in this campaign the clearest gain showed up between the March 5 and August 31, 2026 scans. On “energy audit near me”, the business went from 20 to 60 of 81 grid points in the top 20, and it reached 63 by October 29, 2026. A July 15 scan was back at the March count, so we read the whole series of scans, not just two dates.
+
+### What does Google Business Profile management for an HVAC company include?
+
+For this HVAC campaign, our dashboard records two kinds of ongoing Google Business Profile work: Google posts and review replies. We published 79 Google posts between April 1 and August 10, 2026 (a floor, since it counts only posts matched to drafts we published) and 25 review replies between March 2 and August 31, 2026. The work ran as one campaign, so we cannot say how much any single task contributed to the rankings.
+
+### Will HVAC SEO improve rankings for every search?
+
+Not necessarily. In this campaign, searches for specialty services gained ground, especially “energy audit near me”, while the broad “near me” searches most homeowners type were flat or slightly worse. For “ac repair near me”, the share of grid points in the top three fell from 3.70% to 1.23%, and for “hvac near me” it held at 7.41%. Rankings also depend on where the searcher stands, on competitors and on Google.
+
+### Do local SEO services for HVAC companies guarantee more calls?
+
+No: our map scans measure sampled visibility, not leads, calls or jobs. In this campaign, coverage for “energy audit near me” grew, but comparing March to September 2026 with the same months of 2025, Google reported 103 calls against 123 and 3,057 profile views against 3,163. Nothing on this page is a forecast or a guarantee for another business.

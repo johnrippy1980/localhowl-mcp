@@ -59,3 +59,5 @@ Ask for a clear scope: profile and website work, review practices, reporting, re
 [Essential local SEO tips for small businesses](https://www.localhowl.com/blog/essential-local-seo-tips-for-small-businesses)
 
 [How to choose a local SEO company](https://www.localhowl.com/blog/how-to-choose-a-local-seo-company-for-your-business)
+
+[Why is my business not showing on Google Maps?](https://www.localhowl.com/blog/business-not-showing-on-google-maps)

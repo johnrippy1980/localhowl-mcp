@@ -103,3 +103,21 @@ Local Howl Build · Custom Build · Cloudflare · Schema.org · llms.txt · Resp
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## POOL BUILDER WEBSITE questions.
+
+### What should a pool builder website design include?
+
+A pool builder website should lead with the design process and the full outdoor-living story, then make requesting a quote the obvious next step. For Hearthstone, that meant “Custom pools, designed for how you live,” the studio process with hand-drawn concepts and photo-realistic 3D renderings, dedicated coverage for pools, renovations, outdoor kitchens, decks and pergolas, and landscaping and lighting, plus 11 Atlanta-metro cities.
+
+### Why move a pool builder off a website template?
+
+Because the template did not match the work. Hearthstone’s old site ran on a dated, slow WordPress and Elementor template under an old brand name, with keyword-stuffed copy that read like a generic contractor. We rebuilt it as a fast custom site with the current Hearthstone Luxury Pool + Outdoors identity, structured data and an llms.txt file describing its services and service area.
+
+### How do you measure a pool builder’s Google Maps visibility?
+
+We run Local Falcon grid scans with the same settings over time, here a 15×15 grid with a 15-mile radius across the Atlanta metro. On “custom pool builder Marietta,” average rank improved from 10.4 on May 4, 2026 to 6.1 on October 19, 2026, while “luxury pool builder near me” held roughly steady. The scans show sampled visibility, not leads, and do not establish the website’s effect.
+
+### Should a pool builder website cover its whole service area?
+
+Yes, because homeowners search for a pool builder near them. Hearthstone’s new site covers 11 Atlanta-metro cities, including Marietta, East Cobb, Roswell, Alpharetta, Sandy Springs and Kennesaw, replacing the thin service-area coverage of the old template. That is a count of what we built, not a ranking result.

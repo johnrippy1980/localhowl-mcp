@@ -99,3 +99,21 @@ Local Howl Build · Vercel · Custom HTML/CSS · Schema.org · Electrician JSON-
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## ELECTRICIAN WEBSITES questions.
+
+### How many pages does an electrician website need?
+
+It depends on how many services you offer and cities you serve, because we build one page per service and one page per city. This Nashville electrical contractor has more than twenty specialized services and serves dozens of Middle Tennessee cities, so its site launched with 87 pages, including twenty-plus service pages and 41 city pages. Those are counts of what we built, not ranking or traffic results.
+
+### Do electrician websites need a page for every city?
+
+Yes, for the cities you already serve. Facility managers and general contractors may search by service and city, such as arc flash studies in Franklin, panel upgrades in Brentwood or emergency electrical in Murfreesboro. For this business we built dedicated electrician pages for Nashville, Franklin, Brentwood, Murfreesboro, Clarksville and dozens more, so it has a page for each city it already serves.
+
+### What should web design for electricians focus on?
+
+For a commercial electrician, the focus should be a fast site that presents its services, locations and history clearly, since commercial clients expect a polished, credible first impression online. This site leads with “Nashville’s commercial and industrial electricians, three generations strong” and puts the family story since 1961, real client testimonials and the 24/7 emergency dispatch promise on page one.
+
+### Does schema markup help with electrician search engine optimization?
+
+It can help search engines understand a page, but it does not guarantee rankings, display or recommendations. For this business we added valid Electrician and LocalBusiness JSON-LD sitewide, covering the business details, founding date, service area and contact points. The same real business details also appear on every page.

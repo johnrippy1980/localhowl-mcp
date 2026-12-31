@@ -101,3 +101,21 @@ Local Howl Build · WordPress · Elementor · WP Engine · Schema.org · LocalBu
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## LAW FIRM WEBSITE questions.
+
+### What content should an attorney website have?
+
+Attorney website content should start with the attorneys themselves: who they are, the credentials they hold and what clients say about them. We rebuilt this firm’s site around the one thing competitors cannot copy, its attorneys and their credentials, starting with a home page about the lead attorney’s three perspectives: former judge, former prosecutor and now defender. Credentials, client reviews and calls to action now appear throughout.
+
+### How should a law firm website present its practice areas?
+
+Give each practice area its own page, written for the way people actually search in a crisis. For this criminal defense firm, we built 7 dedicated practice-area pages covering DUI and DWI defense, felony and misdemeanor charges, drug offenses, bond hearings and probation revocations. The old site had only a thin practice-area structure.
+
+### Should a law firm website have a page for each county it serves?
+
+Yes, if the firm serves more than one county, so it has a page for each community it serves, not just its home zip code. We built nine county landing pages for this firm across metro Atlanta, including Cobb, Cherokee, Fulton, Gwinnett, DeKalb, Douglas, Paulding, Fayette and Bartow. That is a count of what we built, not a ranking or traffic result.
+
+### Why do attorney bio pages matter on a law firm website?
+
+Bio pages let visitors see who the attorneys are and check the credentials behind the firm. This firm’s old site buried its two attorneys and listed no individual bios. We built a dedicated page for each, with verified, public credentials. One covers the lead attorney, a former Cobb magistrate judge and assistant DA with an AV Preeminent rating; the other, a Cobb County native and Spanish-proficient defense attorney.

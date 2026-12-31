@@ -99,3 +99,21 @@ Local Howl Build · Client-Editable WordPress · WP Engine · RoofingContractor 
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## ROOFING WEBSITES questions.
+
+### What can go wrong with a roofing website template?
+
+Plenty, as this crew’s old stock GoDaddy site-builder page showed. Its homepage was titled “St. Charles Roofing” while the shop operates from St. Peters, loaded 86 images in a 582-kilobyte page and printed the same headline twice, typo included. Its only structured data was a bare LocalBusiness block pointing at a machine-generated GUID domain, with an outdated address and no rating, and none of the fifty URLs in its sitemap were city pages.
+
+### What should roofing company website design include?
+
+For this crew, we built a page for every service and a page for every community it already serves, with every claim verified against the real business. The 90-page site covers residential and commercial roofing, siding, gutters, storm damage and insurance claims, plus 32 Greater St. Louis city pages, so a homeowner searching their own suburb lands on a page about that suburb, not a generic homepage.
+
+### Do I need a website builder to update my own roofing website?
+
+No, a site can be built for your own team to edit. We replaced this crew’s GoDaddy site-builder page with a client-editable WordPress build on WP Engine, using a custom theme and widget library, so the team can update projects, photos and copy themselves. It also has a project gallery and an insights section ready to grow with the work.
+
+### What schema markup should roofing contractor websites use?
+
+For this crew, we used server-rendered RoofingContractor JSON-LD with the correct name, address and phone for the St. Peters shop and its real 4.9-star, 238-review Google rating, replacing an outdated St. Charles address. We also added llms.txt and Markdown copies of every page for AI search. These formats provide structured and readable information, but do not guarantee how search engines or AI tools use or display it.

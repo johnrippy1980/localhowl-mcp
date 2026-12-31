@@ -109,3 +109,21 @@ Local Howl Build · Vercel · Custom HTML/CSS · Schema.org · HomeAndConstructi
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## LAWN CARE WEBSITE questions.
+
+### What should a lawn care website include?
+
+A lawn care website should have a page for each service and each neighborhood you serve, plus the proof that earns referrals. For Bryan Lawn Care, we built a 26-page site with 14 service pages, from weekly mowing to a new Hardscape Division, pages for Nashville, Brentwood, Belle Meade and Green Hills, and the real 4.8-star, 106-review Google rating and award badges on page one.
+
+### Why does a lawn care company need separate service pages?
+
+Because homeowners search for the specific job they need, such as aeration in Brentwood or cleanup in Green Hills, not a generic “good lawn guy.” Seasonal work like aeration and cleanup is searched by name, so each of this crew’s 14 services, including patios, artificial turf and outdoor living, got its own page focused on that one service.
+
+### Did the new lawn care website improve Google Maps rankings?
+
+Not in a way the data can show yet. Our Local Falcon scans from February 15 to October 5, 2026 were mixed: “lawn care near me” moved from 4.9% to 7.4% Share of Local Voice and “grass cutting near me” from 4.9% to 8.6%, while “landscaping Nashville” stayed at 0%. The site went live July 29, 2026, and these numbers do not establish its effect.
+
+### How do you measure a lawn care company’s map rankings?
+
+We track the same searches in Local Falcon with the same settings every time, here a 9×9 grid with a 10-mile radius. Share of Local Voice is the share of grid points where the business shows in the top three, and average rank where found shows its typical position. Both are sampled visibility, not leads.

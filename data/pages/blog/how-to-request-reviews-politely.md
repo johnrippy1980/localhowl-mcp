@@ -4,6 +4,8 @@
 
 Canonical: https://www.localhowl.com/blog/how-to-request-reviews-politely
 
+**In short:** Ask every customer soon after the job, while the experience is fresh, with a short, personal message and a direct link to your review page. Keep it optional, never offer incentives or ask only the customers you expect to be happy, and reply to every review, including the bad ones.
+
 ## How to ask customers for reviews without sounding pushy
 
 The customer’s wrapping up. You’ve done solid work. And there’s that moment where you think, “Should I ask them for a review?”
@@ -67,3 +69,21 @@ See what happens.
 After that, think about whether you want to automate the whole thing. Local Howl’s [review management](/review-management) handles the timing, the message, and the follow-up. You do your work. We make sure the ask goes out.
 
 Honest reviews help the next customer make an informed choice. That’s the whole point.
+
+## REVIEW REQUEST questions.
+
+### What’s a good example of how to ask for a review?
+
+Keep it short, personal and optional, with a direct link. For example: “Hi [name], thanks for choosing us. If you’d like to share your experience, you can leave an honest review here: [link]. There’s no obligation.” Skip stiff template language, and never ask for specific wording or keywords.
+
+### When is the best time to ask a customer for a review?
+
+Soon after the job or appointment, while the experience is fresh. A brief follow-up message gives customers a convenient way to share what happened, and a later request can still be worthwhile if you missed that window. Ask every customer consistently, not only the ones you expect to be happy.
+
+### Can I offer a discount or gift in exchange for a Google review?
+
+No. Google prohibits offering payment, discounts or free goods in exchange for reviews, and it also prohibits discouraging negative reviews or asking only happy customers. Ask everyone, make it optional and let the reviewer decide what to say.
+
+### How can a small business get more customer reviews without being pushy?
+
+Make leaving a review easy and ask the same way every time. A QR code near the checkout that links straight to your Google review page and a short thank-you email to the customers you served this week are simple places to start. Once the habit works, a review management system can handle the timing, the message and the follow-up.

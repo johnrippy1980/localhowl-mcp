@@ -101,3 +101,21 @@ Local Howl Build · Custom HTML/CSS · Jane App Booking · GA4 · Schema.org · 
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## CHIROPRACTIC WEBSITE questions.
+
+### What should a chiropractic website design include?
+
+A chiropractic website design should introduce the real doctor, offer a page for each condition patients search for, and make booking the obvious next step. Our design for this practice reflects the doctor’s diagnostic-first approach to care, with clean flat navigation and a prominent phone number. Jane App booking integration and Google review social proof on every page support a clear path to an appointment.
+
+### How is custom chiropractic web design different from a template?
+
+Custom chiropractic web design is built around one practice, while a template site can look identical to hundreds of others. Before we rebuilt it, this practice’s site was a Beaver Builder template from a chiropractic website factory, with a cluttered 4-level mega-menu and multi-doctor branding for a solo practitioner. We started from scratch with a new name, brand and site, centering every decision on whether it helps a patient in pain find and trust the doctor.
+
+### What does chiropractic website SEO involve?
+
+Chiropractic website SEO involves building pages around the conditions patients search for and adding structured data that describes the practice. On this project, we built 9 dedicated condition pages, including back pain, sciatica and herniated disc, each written for the search intent of its patient type. The new site also carries LocalBusiness, FAQPage and AggregateRating schema, which the old one lacked. That page count describes what we built, not a ranking or traffic result.
+
+### Should a chiropractic website use real photos or stock photos?
+
+We recommend real photos over stock images. This practice’s old site used stock photos of strangers, even in its testimonial section, so we replaced every one with real images of the doctor treating actual patients. Visitors now see the doctor they will meet, not a model from a photo library.

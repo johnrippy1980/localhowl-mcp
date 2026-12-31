@@ -140,3 +140,21 @@ No. OpenAI says product results are not ads; ads are separate from those results
 On the flip side, if you ignore this shift, you risk losing visibility even if your Google ranking is solid. AI shopping is becoming a parallel discovery path, and some people may not go to a traditional results page first.
 
 Local Howl helps businesses stay visible in the AI era. [Request a free audit](/contact#service=local-seo-audit) to see how you can improve your local SEO and get discovered by AI-powered search tools.
+
+## CHATGPT SHOPPING questions.
+
+### What is AI optimization for ecommerce?
+
+AI optimization for ecommerce means preparing your product data, content and reputation so AI assistants can understand what you sell, trust your brand and surface your products. It applies to ChatGPT Shopping and to the AI shopping tools Google announced in November 2025 for Search and Gemini. On both, it is less about ranking at the top of a traditional list and more about giving the most complete, trustworthy, clearly described information.
+
+### How do I get my products to show up in ChatGPT shopping results?
+
+Give ChatGPT clean product data, clear content and reasons to trust your brand, and make sure it can reach your pages. The signals that likely shape its picks include Product, Offer and AggregateRating schema, clear titles and specs, reviews and mentions across the web, current product data, and a site that does not block AI crawlers such as OAI-SearchBot. None of it guarantees a recommendation.
+
+### How do you optimize product content for AI search?
+
+Write product pages that answer the questions shoppers actually ask, in conversational language. Mention the features people ask about, such as size, specs and use cases, put questions in headings, and add comparison tables or specs that help AI and humans decide. Keep content fresh, and if a product still isn’t showing, test rewriting its description or changing its markup.
+
+### How can an ecommerce store tell if its products show up in ChatGPT?
+
+Test it yourself: ask ChatGPT questions related to your products, see whether your items show up, and check the sources or links it used. For ongoing tracking, many platforms now have AI SEO or GEO features that track AI visibility for prompts, product rankings and referral traffic.

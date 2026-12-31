@@ -99,3 +99,21 @@ Local Howl Build · Next.js · Vercel · RoofingContractor JSON-LD · Local SEO 
 - [Review Management](/review-management)
 - [Citations & Listings](/business-listings-citations)
 - [Plans & Pricing](/pricing)
+
+## ROOFING WEBSITE questions.
+
+### What should a roofing website include?
+
+A roofing website should give every service and every city its own page, show real proof and make it easy to request an estimate. For James Russell Roofing & Restorations, we built 69 pages with dedicated service pages from storm damage to insurance claims, 21 city pages across Tennessee and Mississippi, the verified 4.9-star Google rating in the hero, and working lead forms plus an on-site financing application.
+
+### What happens to old URLs when a roofing website is rebuilt?
+
+They should redirect to the matching new page, so old links and search listings keep working. This site had more than a hundred old addresses from past designs and blog formats, so we set up roughly ninety redirects covering every era of the old site, and at launch 111 of 119 historical URLs were verified landing on live pages.
+
+### Do roofing websites need a page for each city they serve?
+
+City pages help when homeowners search by service and suburb, such as roof repair in Bartlett or storm damage in Collierville. We built 21 city pages for this crew, covering Memphis, Germantown, Bartlett, Collierville, Cordova and the rest of West Tennessee, plus Olive Branch and Southaven across the Mississippi line. They cover suburbs the crew already serves; they are not a ranking promise.
+
+### Should a roofing website show its Google rating in structured data?
+
+It can, as long as it is the business’s real, current Google rating. This build includes the verified 4.9-star, 138-review rating in server-rendered RoofingContractor JSON-LD, along with llms.txt and Markdown copies of each page. Structured data describes the business to search engines and AI tools, but it does not guarantee how they use or display it.
